@@ -224,10 +224,11 @@ PlasmoidItem {
         btOn = (o.bt === "on")
         btConn = (o.btconn === "1")
         btCount = parseInt(o.btcount) || 0
+        if ((o.btnames || "") !== btNamesRaw) btNamesRaw = o.btnames || ""
         micPresent = (o.mic === "1")
         micMuted = (o.micmuted === "1")
         if (o.vol && !isTouching()) volume = parseFloat(o.vol)
-        muted = (o.muted === "1")
+        if (!isTouching()) muted = (o.muted === "1")
         penOn = (o.pen === "1")
         headphoneOn = (o.headphone === "1")
         caffeine = (o.caffeine === "1")
@@ -330,6 +331,11 @@ PlasmoidItem {
     function entryOn(e) {
         switch (e.preset) {
         case "wifi": return wifiOn
+        case "networks": return netOn
+        case "vpn": return netActive("vpn") !== null
+        case "wired": return netActive("wired") !== null
+        case "hotspot": return netHotspot !== null && netHotspot.active
+        case "kdeconnect": return kcDevices.length > 0
         case "bluetooth": return btOn
         case "pen": return penOn
         case "profile": return profile !== "balanced"
@@ -345,10 +351,136 @@ PlasmoidItem {
         default: return false
         }
     }
+    property string btNamesRaw: ""
+    readonly property var btNames: btNamesRaw === "" ? [] : btNamesRaw.split("|")
+    function entryCycle(e) { if (e.preset === "wired") { var w = netNames(["wired"]); return w.length > 1 ? w : [] } if (e.preset === "networks" || e.preset === "vpn") { var a = netNames(e.preset === "vpn" ? ["vpn"] : ["wired", "wifi", "bt", "vpn"]); return a.length > 1 ? a : [] } if (e.preset === "kdeconnect") return kcDevices.length > 1 ? kcDevices.map(function(d) { return d.name }) : []; return (e.preset === "bluetooth" && btOn && btNames.length > 1) ? btNames : [] }
+    // ---------------- KDE Connect (the service is left running; we only read it) ----------------
+    property var kcDevices: []
+    property bool kcMissing: false
+    property string kcRaw: ""
+    function refreshKc() {
+        exec.run("timeout 10 " + script("kdeconnect.sh", "list"), function(out) {
+            if (out === kcRaw) return
+            kcRaw = out
+            kcMissing = out === "missing"
+            kcDevices = (kcMissing || out === "") ? [] : out.split("\n").map(function(x) {
+                var f = x.split("\t")
+                return { id: f[0], name: f[1], type: f[2], battery: parseInt(f[3]), charging: f[4] === "true", signal: parseInt(f[5]), plugins: (f[6] || "").replace(/kdeconnect_/g, "") }
+            })
+        })
+    }
+    function kcDo(action, id) {
+        if (action !== "ring") closePopup()
+        exec.run(script("kdeconnect.sh", action + " " + q(id || "")))
+    }
+    function kcSend(id, urls) {
+        var a = []
+        for (var i = 0; i < urls.length; i++) a.push(q(String(urls[i])))
+        if (a.length) exec.run(script("kdeconnect.sh", "send " + q(id) + " " + a.join(" ")))
+    }
+    Timer { interval: 4000; running: root.popupOpen; repeat: true; triggeredOnStart: true; onTriggered: root.refreshKc() }
+    // ---------------- Networks / VPN (NetworkManager). Switching networking off leaves Bluetooth on. ----------------
+    property var netList: []
+    property bool netOn: true
+    property string netState: ""
+    property var netHotspot: null
+    property var netHotspots: []
+    property bool netAp: false
+    property string netBusy: ""
+    property string netMsg: ""
+    property string netRaw: ""
+    function unHex(h) {
+        var s = ""
+        for (var i = 0; i + 1 < h.length; i += 2) s += "%" + h.substr(i, 2)
+        try { return decodeURIComponent(s) } catch (e) { return "?" }
+    }
+    function netOf(kind) { return netList.filter(function(c) { return c.kind === kind }) }
+    function netActive(kind) { var a = netOf(kind).filter(function(c) { return c.active }); return a.length ? a[0] : null }
+    function refreshNet() {
+        exec.run("timeout 15 " + script("net.sh", "list"), function(out) {
+            if (out === netRaw) return
+            netRaw = out
+            var list = [], spots = [], ap = false
+            out.split("\n").forEach(function(line) {
+                var f = line.split("|")
+                if (f[0] === "N") { netOn = f[1] === "enabled"; netState = f[2] }
+                else if (f[0] === "C") list.push({ kind: f[1], active: f[2] === "yes", uuid: f[3], name: unHex(f[4]) })
+                else if (f[0] === "H") spots.push({ uuid: f[1], name: unHex(f[2]), password: unHex(f[3]), active: f[4] === "yes" })
+                else if (f[0] === "AP") ap = true
+            })
+            netList = list; netHotspots = spots; netAp = ap
+            var w = netUp(["wired"])
+            if (w.length && !w.some(function(c) { return c.uuid === conf.lastWired })) Plasmoid.configuration.lastWired = w[0].uuid
+            netHotspot = spots.filter(function(h) { return h.active })[0] || spots[0] || null
+        })
+    }
+    function netRun(busy, args) {
+        netBusy = busy; netMsg = ""; netRaw = ""
+        exec.run("timeout 45 " + script("net.sh", args), function(out) {
+            netBusy = ""
+            if (out.indexOf("fail|") === 0) netMsg = out.substring(5)
+            refreshNet(); refresh()
+        })
+    }
+    function netSet(uuid, on) {
+        if (netOf("vpn").some(function(c) { return c.uuid === uuid })) Plasmoid.configuration.lastVpn = uuid
+        var spot = netHotspots.some(function(h) { return h.uuid === uuid })
+        netRun(uuid, (on ? (spot ? "hotup " : "up ") : "down ") + q(uuid))
+    }
+    function toggleNet() { netOn = !netOn; netRun("net", "toggle " + (netOn ? "on" : "off")) }
+    function toggleHotspot() {
+        if (netBusy !== "") return
+        if (netHotspot) netSet(netHotspot.uuid, !netHotspot.active); else netRun("spot", "hotspot")
+    }
+    function netDialog(what, uuid) { closePopup(); netRaw = ""; exec.run(script("net.sh", what + " " + q(uuid))) }
+    // the Wired button works on one connection: the one used most recently
+    function lastWiredOf(list) { var l = list.filter(function(c) { return c.uuid === conf.lastWired }); return l.length ? l[0] : list[0] }
+    function toggleWired() {
+        if (netBusy !== "") return
+        var all = netOf("wired"), up = netUp(["wired"])
+        if (all.length === 0) { openPage("wired", "large"); return }
+        var c = lastWiredOf(up.length ? up : all)
+        Plasmoid.configuration.lastWired = c.uuid
+        netSet(c.uuid, !c.active)
+    }
+    function toggleVpn() {
+        if (netBusy !== "") return
+        var v = netOf("vpn"), a = netActive("vpn")
+        if (a) { netSet(a.uuid, false); return }
+        if (v.length === 0) { closePopup(); exec.run(script("net.sh", "settings")); return }
+        var last = v.filter(function(c) { return c.uuid === conf.defaultVpn })
+        if (!last.length) last = v.filter(function(c) { return c.uuid === conf.lastVpn })
+        netSet((last.length ? last[0] : v[0]).uuid, true)
+    }
+    function netUp(kinds) { return netList.filter(function(c) { return c.active && kinds.indexOf(c.kind) >= 0 }) }
+    function netNames(kinds) { return netUp(kinds).map(function(c) { return c.name }) }
+    function netStatus() {
+        if (!netOn) return t("off")
+        var main = netUp(["wired", "wifi", "bt"])
+        var s = netHotspot && netHotspot.active ? t("net_hotspot")
+                : (main.length > 1 ? t("connected_n", { n: main.length }) : (main.length ? main[0].name : t("on")))
+        if (netUp(["vpn"]).length) s += " + VPN"
+        if (netState === "limited" || netState === "portal") s += " (" + t("net_limited") + ")"
+        return s
+    }
+    function netIcon() {
+        if (!netOn) return "kc-ethernet-off.svg"
+        if (netHotspot && netHotspot.active) return "kc-hotspot.svg"
+        if (netActive("wired")) return "kc-ethernet.svg"
+        if (netActive("wifi")) return "wifi.svg"
+        if (netActive("bt")) return "bluetooth.svg"
+        return "kc-ethernet.svg"
+    }
+    Timer { interval: 5000; running: root.popupOpen; repeat: true; triggeredOnStart: true; onTriggered: root.refreshNet() }
     function entrySub(e) {
         switch (e.preset) {
         case "wifi": return wifiOn ? (wifiConn ? (wifiSsid !== "" ? wifiSsid : t("connected")) : t("on")) : t("off")   // off / on / network name
-        case "bluetooth": return btOn ? (btCount > 0 ? t("connected_n", { n: btCount }) : t("on_not_connected")) : t("off")   // off / on / connected (devices)
+        case "bluetooth": return !btOn ? t("off") : (btCount === 1 && btNames.length === 1 ? btNames[0] : (btCount > 0 ? t("connected_n", { n: btCount }) : t("on")))
+        case "kdeconnect": return kcMissing ? t("kc_missing") : (kcDevices.length === 0 ? t("kc_none") : (kcDevices.length === 1 ? kcDevices[0].name : t("kc_devices", { n: kcDevices.length })))
+        case "networks": return netStatus()
+        case "wired": var wn = netNames(["wired"]); return wn.length > 1 ? t("connected_n", { n: wn.length }) : (wn.length ? wn[0] : (netOf("wired").length ? t("off") : t("net_nothing")))
+        case "vpn": var up = netNames(["vpn"]); return up.length > 1 ? t("connected_n", { n: up.length }) : (up.length ? up[0] : (netOf("vpn").length ? t("off") : t("net_setup")))
+        case "hotspot": return netHotspot && netHotspot.active ? netHotspot.name : (netHotspot || netAp ? t("off") : t("net_unsupported"))
         case "mic": return micMuted ? t("muted") : t("on")
         case "profile": return t("profile." + profile)
         case "capture": case "record": return ""
@@ -364,7 +496,8 @@ PlasmoidItem {
         if (e.preset === "profile")
             file = profile === "power-saver" ? "leaf.svg" : (profile === "performance" ? "rocket.svg" : "scale.svg")
         else if (c.iconOff && !entryOn(e)) file = c.iconOff
-        return iconBase + file
+        if (e.preset === "networks") file = netIcon()
+        return Presets.iconUrl(file, iconBase)
     }
     // Wi-Fi, Bluetooth and Picker have an arrow (large) / a corner notch (small) that opens their own page inside the panel
     function hasChevron(e) { var c = Presets.find(e.preset); return c !== null && c.page !== undefined }
@@ -383,6 +516,11 @@ PlasmoidItem {
         switch (e.preset) {
         case "wifi": toggleWifi(); break
         case "bluetooth": toggleBluetooth(); break
+        case "kdeconnect": openPage("kdeconnect", e.size); break
+        case "networks": toggleNet(); break
+        case "vpn": toggleVpn(); break
+        case "wired": toggleWired(); break
+        case "hotspot": if (netHotspot || netAp) toggleHotspot(); else openPage("hotspot", e.size); break
         case "pen": penOn = !penOn; if (e.cmdOn) sh("bash '" + e.cmdOn + "'", 2000); break
         case "profile": cycleProfile(1, true); break
         case "dnd": dnd = !dnd; sh(script("dnd.sh"), 1000); break
@@ -442,14 +580,15 @@ PlasmoidItem {
     property bool refreshing: false
     Timer { id: refreshGuard; interval: 20000; onTriggered: root.refreshing = false }
     function pageRefresh() {
-        if (page === "wifi") wifiRescan()
+        if (page === "wifi" || page === "networks") wifiRescan()
         else if (page === "bluetooth") btRefresh()
         else if (page === "sound") refreshAudio()
     }
     onPageChanged: {
         wifiPrompt = ""; wifiMsg = ""; refreshing = false
         if (page !== "bluetooth") exec.run(script("bt.sh", "agent-stop"))
-        if (page === "wifi") { refreshWifi(); wifiRescan() }
+        if (page === "wifi" || page === "networks") { refreshWifi(); wifiRescan() }
+        if (page === "networks" || page === "vpn" || page === "hotspot" || page === "wired") { netMsg = ""; refreshNet() }
         else if (page === "bluetooth") { exec.run(script("bt.sh", "agent-start")); btRefresh() }
         else if (page === "sound") refreshAudio()
     }
@@ -502,19 +641,19 @@ PlasmoidItem {
         if (js === wifiJson) return          // nothing changed: leave the list alone (keeps hover / typing intact)
         wifiJson = js; wifiNets = list; wifiIp = ip
     }
-    function wifiConnect(ssid, pw) {
+    function wifiConnect(ssid) {
         wifiBusySsid = ssid; wifiMsg = ""
-        exec.run("timeout 45 " + script("wifi.sh", "connect " + toHex(ssid) + (pw ? " " + toHex(pw) : "")), function(out) {
+        exec.run("timeout 45 " + script("wifi.sh", "connect " + toHex(ssid)), function(out) {
             wifiBusySsid = ""
-            if (out.indexOf("ok") === 0) { wifiPrompt = ""; wifiMsg = "" } else wifiMsg = t("connect_failed")
+            wifiMsg = out.indexOf("ok") === 0 ? "" : t("connect_failed")
             refreshWifi(); refresh()
         })
     }
     function wifiPick(n) {
         if (n.active || wifiBusySsid !== "") return
-        if (n.saved || !n.secure) wifiConnect(n.ssid, "")
+        if (n.saved || !n.secure) wifiConnect(n.ssid)
         else if (n.enterprise) { wifiPrompt = ""; wifiMsg = t("enterprise_hint") }
-        else { wifiPrompt = n.ssid; wifiMsg = "" }
+        else { closePopup(); exec.run(script("wifi.sh", "ask " + toHex(n.ssid))) }
     }
     function wifiDisconnect() { exec.run(script("wifi.sh", "disconnect"), function() { refreshWifi(); refresh() }) }
     function wifiForget(ssid) { exec.run(script("wifi.sh", "forget " + toHex(ssid)), function() { refreshWifi() }) }
@@ -635,10 +774,10 @@ PlasmoidItem {
         audioJson = js; audioSinks = sinks; audioApps = apps
     }
     Timer { id: audioSoon; interval: 1800; onTriggered: root.refreshAudio() }
-    function setSinkVol(name, v) { touch(); audioSoon.restart(); queueCmd("sv:" + name, "pactl set-sink-volume " + q(name) + " " + Math.round(v * 100) + "%") }
-    function setAppVol(idx, v) { touch(); audioSoon.restart(); queueCmd("av:" + idx, "pactl set-sink-input-volume " + idx + " " + Math.round(v * 100) + "%") }
-    function toggleSinkMute(name) { exec.run("pactl set-sink-mute " + q(name) + " toggle", function() { refreshAudio(); refresh() }) }
-    function toggleAppMute(idx) { exec.run("pactl set-sink-input-mute " + idx + " toggle", function() { refreshAudio() }) }
+    function setSinkVol(name, v, unmute) { touch(); audioSoon.restart(); queueCmd("sv:" + name, (unmute ? "pactl set-sink-mute " + q(name) + " 0; " : "") + "pactl set-sink-volume " + q(name) + " " + Math.round(v * 100) + "%") }
+    function setAppVol(idx, v, unmute) { touch(); audioSoon.restart(); queueCmd("av:" + idx, (unmute ? "pactl set-sink-input-mute " + idx + " 0; " : "") + "pactl set-sink-input-volume " + idx + " " + Math.round(v * 100) + "%") }
+    function toggleSinkMute(name) { audioSinks = audioSinks.map(function(x) { return x.name === name ? Object.assign({}, x, { muted: !x.muted }) : x }); exec.run("pactl set-sink-mute " + q(name) + " toggle", function() { refreshAudio(); refresh() }) }
+    function toggleAppMute(idx) { audioApps = audioApps.map(function(x) { return x.idx === idx ? Object.assign({}, x, { muted: !x.muted }) : x }); exec.run("pactl set-sink-input-mute " + idx + " toggle", function() { refreshAudio() }) }
     function setDefaultSink(name) { exec.run("pactl set-default-sink " + q(name), function() { refreshAudio(); refresh() }) }
     function setSinkPort(name, port) { exec.run("pactl set-sink-port " + q(name) + " " + q(port), function() { refreshAudio() }) }
 
@@ -690,7 +829,7 @@ PlasmoidItem {
     // ---------------- Timers ----------------
     Timer { interval: 3000; running: root.popupOpen; repeat: true; onTriggered: root.refresh() }
     Timer { interval: 6000; running: root.popupOpen; repeat: true; onTriggered: root.refreshDisplays() }
-    Timer { interval: 4000; running: root.popupOpen && root.page === "wifi"; repeat: true; onTriggered: root.refreshWifi() }
+    Timer { interval: 4000; running: root.popupOpen && (root.page === "wifi" || root.page === "networks"); repeat: true; onTriggered: root.refreshWifi() }
     Timer { interval: 2500; running: root.popupOpen && root.page === "bluetooth"; repeat: true; onTriggered: root.refreshBt() }
     Timer { interval: 13000; running: root.popupOpen && root.page === "bluetooth"; repeat: true; onTriggered: root.btScan() }
     Timer { interval: 2500; running: root.popupOpen && root.page === "sound"; repeat: true; onTriggered: root.refreshAudio() }
@@ -710,7 +849,7 @@ PlasmoidItem {
         repeat: true
         onTriggered: {
             if (root.pendingVol >= 0) {
-                exec.run("wpctl set-volume @DEFAULT_AUDIO_SINK@ " + root.pendingVol.toFixed(2))
+                exec.run((!root.muted ? "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; " : "") + "wpctl set-volume @DEFAULT_AUDIO_SINK@ " + root.pendingVol.toFixed(2))
                 root.pendingVol = -1
             }
             var ck = Object.keys(root.pendingCmds)
@@ -731,6 +870,13 @@ PlasmoidItem {
         id: compact
         hoverEnabled: true
         onClicked: root.togglePopup()
+        DropArea {   // dragging a file over the panel icon opens the widget, so it can be dropped on a device
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: dragOpen.start()
+            onExited: dragOpen.stop()
+            Timer { id: dragOpen; interval: 400; onTriggered: root.openPopup() }
+        }
         Kirigami.Icon {
             anchors.fill: parent
             source: root.panelIconSource

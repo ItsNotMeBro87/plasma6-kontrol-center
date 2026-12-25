@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -22,12 +23,12 @@ RowBox {
             color: nr.th.textOnOff; font.pixelSize: 14; font.bold: true
             forceHover: nr.hovered
         }
-        Kirigami.Icon {
+        SharpIcon {
             Layout.preferredWidth: 16; Layout.preferredHeight: 16
             source: nr.ic(nr.n.secure ? "lock.svg" : "lock-open.svg")
             isMask: true; color: nr.th.textOnOff; opacity: 0.85
         }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             Layout.preferredWidth: 42
             horizontalAlignment: Text.AlignRight
             text: ctl.wifiBusySsid === nr.n.ssid ? "..." : (nr.n.signal >= 0 ? nr.n.signal + "%" : "\u2014")
@@ -36,7 +37,7 @@ RowBox {
         // current network: check mark; saved network: trash (forget); available network: nothing
         Item {
             Layout.preferredWidth: 28; Layout.preferredHeight: 28
-            Kirigami.Icon {
+            SharpIcon {
                 anchors.centerIn: parent; width: 18; height: 18
                 visible: nr.n.active
                 source: nr.ic("check.svg"); isMask: true; color: nr.th.textOnOff

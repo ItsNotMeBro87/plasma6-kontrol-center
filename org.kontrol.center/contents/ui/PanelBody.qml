@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Effects
 import QtQuick.Controls as QQC2
@@ -47,6 +48,7 @@ Item {
         if (k === "large") return largeComp
         if (k === "small") return smallComp
         if (k === "media") return mediaComp
+        if (k === "kdeconnect") return kcBannerComp
         return null
     }
 
@@ -145,7 +147,7 @@ Item {
         height: panel.onMain ? 0 : panel.barH
         readonly property string pg: ctl.page
         readonly property bool hasRefresh: pg === "wifi" || pg === "bluetooth"
-        readonly property bool hasSwitch: pg === "wifi" || pg === "bluetooth"
+        readonly property bool hasSwitch: pg === "wifi" || pg === "bluetooth" || pg === "networks"
         RowLayout {
             anchors.fill: parent
             spacing: 6
@@ -164,7 +166,7 @@ Item {
                 Layout.fillWidth: true
                 text: pageBar.pg === "wifi" ? ctl.t("btn.wifi")
                     : (pageBar.pg === "bluetooth" ? ctl.t("btn.bluetooth")
-                    : (pageBar.pg === "picker" ? ctl.t("picker_title") : ctl.t("sound_title")))
+                    : (pageBar.pg === "picker" ? ctl.t("picker_title") : (pageBar.pg === "kdeconnect" ? "KDE Connect" : (pageBar.pg === "networks" ? ctl.t("btn.networks") : (pageBar.pg === "vpn" ? "VPN" : (pageBar.pg === "hotspot" ? "Hotspot" : (pageBar.pg === "wired" ? ctl.t("btn.wired") : ctl.t("sound_title"))))))))
                 color: th.textOnPanel
                 font.pixelSize: 19
                 font.bold: true
@@ -192,11 +194,18 @@ Item {
                     QQC2.ToolTip.visible: containsMouse; QQC2.ToolTip.text: ctl.t("refresh"); QQC2.ToolTip.delay: 600
                 }
             }
+            IconBtn {
+                visible: pageBar.pg === "kdeconnect" || pageBar.pg === "networks" || pageBar.pg === "vpn" || pageBar.pg === "hotspot" || pageBar.pg === "wired"
+                source: panel.ic("adjustments-horizontal.svg")
+                color: th.textOnPanel
+                tip: ctl.t(pageBar.pg === "kdeconnect" ? "kc_settings" : "net_settings")
+                onClicked: { if (pageBar.pg === "kdeconnect") ctl.kcDo("settings", ""); else { ctl.closePopup(); ctl.sh(ctl.script("net.sh", "settings"), 500) } }
+            }
             ToggleSwitch {
                 visible: pageBar.hasSwitch
                 theme: th
-                checked: pageBar.pg === "wifi" ? ctl.wifiOn : ctl.btOn
-                onToggled: { if (pageBar.pg === "wifi") ctl.toggleWifi(); else ctl.toggleBluetooth() }
+                checked: pageBar.pg === "wifi" ? ctl.wifiOn : (pageBar.pg === "networks" ? ctl.netOn : ctl.btOn)
+                onToggled: { if (pageBar.pg === "wifi") ctl.toggleWifi(); else if (pageBar.pg === "networks") ctl.toggleNet(); else ctl.toggleBluetooth() }
             }
             Rectangle {   // clear all colors (Picker page)
                 visible: pageBar.pg === "picker"
@@ -204,7 +213,7 @@ Item {
                 radius: Math.min(th.rowRadius(ctl.pageSrc, 30), 8)
                 color: cl.containsMouse ? "#ff3b36" : "#e5201e"
                 opacity: ctl.pickerHistory.length > 0 ? 1 : 0.4
-                Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("trash.svg"); isMask: true; color: "white" }
+                SharpIcon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("trash.svg"); isMask: true; color: "white" }
                 MouseArea {
                     id: cl
                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -226,7 +235,7 @@ Item {
         color: upMa.containsMouse ? Qt.lighter(th.offColor, 1.15) : th.offColor
         opacity: flick.contentY > 1 ? 1.0 : 0.35
         border.width: th.btnBorderW; border.color: th.btnBorderCol
-        Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("chevron-up.svg"); isMask: true; color: th.textOnOff }
+        SharpIcon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("chevron-up.svg"); isMask: true; color: th.textOnOff }
         MouseArea {
             id: upMa
             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -243,7 +252,7 @@ Item {
         color: downMa.containsMouse ? Qt.lighter(th.offColor, 1.15) : th.offColor
         opacity: flick.contentY < flick.contentHeight - flick.height - 1 ? 1.0 : 0.35
         border.width: th.btnBorderW; border.color: th.btnBorderCol
-        Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("chevron-down.svg"); isMask: true; color: th.textOnOff }
+        SharpIcon { anchors.centerIn: parent; width: 18; height: 18; source: panel.ic("chevron-down.svg"); isMask: true; color: th.textOnOff }
         MouseArea {
             id: downMa
             anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -300,7 +309,7 @@ Item {
             sourceComponent: ctl.page === "wifi" ? wifiPageComp
                            : (ctl.page === "bluetooth" ? btPageComp
                            : (ctl.page === "picker" ? pickerPageComp
-                           : (ctl.page === "sound" ? soundPageComp : null)))
+                           : (ctl.page === "sound" ? soundPageComp : (ctl.page === "kdeconnect" ? kcPageComp : (ctl.page === "networks" ? netPageComp : (ctl.page === "vpn" ? vpnPageComp : (ctl.page === "hotspot" ? hotPageComp : (ctl.page === "wired" ? wiredPageComp : null))))))))
         }
     }
     Connections { target: ctl; function onPageChanged() { flick.contentY = 0 } }
@@ -309,6 +318,67 @@ Item {
     Component { id: btPageComp;     BluetoothPage { ctl: panel.ctl } }
     Component { id: pickerPageComp; PickerPage { ctl: panel.ctl } }
     Component { id: soundPageComp;  SoundPage { ctl: panel.ctl } }
+    Component { id: netPageComp; NetPage { ctl: panel.ctl } }
+    Component { id: vpnPageComp; NetPage { ctl: panel.ctl; only: "vpn" } }
+    Component { id: hotPageComp; NetPage { ctl: panel.ctl; only: "hotspot" } }
+    Component { id: wiredPageComp; NetPage { ctl: panel.ctl; only: "wired" } }
+    Component {
+        id: kcPageComp
+        Column {
+            spacing: 6
+            KcList { width: parent.width; ctl: panel.ctl; ink: th.textOnPanel }
+            HaloText {
+                theme: th
+                visible: ctl.kcDevices.length === 0
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: ctl.t(ctl.kcMissing ? "kc_missing" : "kc_none")
+                color: th.textOnPanel
+            }
+        }
+    }
+    Component {
+        id: kcBannerComp
+        Rectangle {
+            property string key: ""
+            readonly property bool shown: ctl.kcDevices.length > 0
+            readonly property color ink: th.kcInk
+            width: parent ? parent.width : 0
+            implicitHeight: box.implicitHeight + 2 * box.y
+            radius: th.kcRadius
+            color: th.kcBg
+            Rectangle { id: kcShSrc; anchors.fill: parent; radius: th.kcRadius; color: th.kcBg; layer.enabled: th.kcShadowOn; visible: false }
+            MultiEffect {
+                z: -1
+                anchors.fill: kcShSrc
+                source: kcShSrc
+                visible: th.kcShadowOn
+                shadowEnabled: th.kcShadowOn
+                shadowColor: th.kcShadowCol
+                shadowBlur: th.kcShadowBlur
+                shadowOpacity: 0.8
+                shadowVerticalOffset: 3
+            }
+            border.width: th.kcBorderW
+            border.color: th.kcBorderCol
+            Column {
+                id: box
+                readonly property bool framed: th.kcBgMode !== "plain" || th.kcBorderW > 0
+                x: framed ? 6 : 0; y: framed ? 6 : 0
+                width: parent.width - 2 * x
+                spacing: 4
+                KcList { width: parent.width; ctl: panel.ctl; ink: parent.parent.ink; limit: 3 }
+                Text {
+                    renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering
+                    visible: ctl.kcDevices.length > 3
+                    text: "+" + (ctl.kcDevices.length - 3)
+                    color: parent.parent.ink
+                    font.bold: true
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: ctl.openPage("kdeconnect", "large") }
+                }
+            }
+        }
+    }
 
     // ---------------------------------------------------------------- Brightness (one bar per screen)
     Component {
@@ -353,9 +423,10 @@ Item {
                 step: ctl.conf.wheelVolume / 100
                 iconSource: panel.ic(ctl.muted ? "volume-off.svg" : "volume.svg")
                 iconClickable: true
-                value: ctl.muted ? 0 : ctl.volume
-                onMoved: function(v) { ctl.touch(); ctl.pendingVol = v; ctl.volume = v; ctl.muted = false }
-                onIconClicked: ctl.sh("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", 400)
+                value: ctl.volume
+                muted: ctl.muted
+                onMoved: function(v) { ctl.touch(); ctl.pendingVol = v; if (v > ctl.volume) ctl.muted = false; ctl.volume = v }
+                onIconClicked: { ctl.touch(); ctl.muted = !ctl.muted; ctl.sh("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", 400) }
             }
             Rectangle {
                 Layout.preferredWidth: 56
@@ -365,7 +436,7 @@ Item {
                 color: mb.pressed ? Qt.darker(b, 1.1) : (mb.containsMouse ? Qt.lighter(b, 1.07) : b)
                 border.width: th.btnBorderW
                 border.color: th.btnBorderCol
-                Kirigami.Icon {
+                SharpIcon {
                     anchors.centerIn: parent
                     width: 24; height: 24
                     source: panel.ic("adjustments-horizontal.svg")
@@ -402,6 +473,7 @@ Item {
                     theme: th
                     label: ctl.labelOf(modelData)
                     sub: ctl.entrySub(modelData)
+                    cycle: ctl.entryCycle(modelData)
                     active: ctl.entryOn(modelData)
                     iconSource: ctl.entryIcon(modelData)
                     chevronSource: panel.ic("chevron-right.svg")
@@ -431,6 +503,7 @@ Item {
                 delegate: SmallTile {
                     theme: th
                     label: ctl.labelOf(modelData)
+                    cycle: ctl.entryCycle(modelData)
                     active: ctl.entryOn(modelData)
                     iconSource: ctl.entryIcon(modelData)
                     showNotch: ctl.hasChevron(modelData)
@@ -555,7 +628,7 @@ Item {
                         radius: Math.min(th.mediaRadius, 10)
                         color: mediaCard.track
                         visible: !mediaCard.live || ctl.artUrl === ""
-                        Kirigami.Icon {
+                        SharpIcon {
                             anchors.centerIn: parent
                             width: 36; height: 36
                             source: panel.ic("music.svg")
@@ -636,7 +709,7 @@ Item {
                                     color: (mm.containsMouse && mediaCard.live) ? Qt.lighter(mediaCard.cardColor, 1.15) : "transparent"
                                     border.width: 2
                                     border.color: mediaCard.ink
-                                    Kirigami.Icon {
+                                    SharpIcon {
                                         anchors.centerIn: parent
                                         width: 15; height: 15
                                         source: modelData.k === "play"
@@ -662,13 +735,13 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Text {
+                        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
                             text: mediaCard.live ? ctl.fmt(ctl.mediaPos) : "0:00"
                             color: mediaCard.ink
                             font.pixelSize: 12
                             Layout.fillWidth: true
                         }
-                        Text {
+                        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
                             text: mediaCard.live ? ctl.fmt(ctl.mediaLen) : "0:00"
                             color: mediaCard.ink
                             font.pixelSize: 12

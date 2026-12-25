@@ -17,9 +17,4 @@ ConfigModel {
         icon: "view-list-icons"
         source: "config/ConfigButtons.qml"
     }
-    ConfigCategory {
-        name: "Author"
-        icon: "help-about"
-        source: "config/ConfigAbout.qml"
-    }
 }

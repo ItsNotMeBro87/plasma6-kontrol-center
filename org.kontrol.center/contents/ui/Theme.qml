@@ -87,11 +87,27 @@ QtObject {
     readonly property color textOnOff: inkFor(offColor)
     readonly property color textOnOn: inkFor(litColor)
 
+    // ---- slider percentage: "hover" | "always" | "hidden"
+    readonly property string sliderPercent: conf.sliderPercent
+
+    // ---- KDE Connect banner ("plain" = no box, straight on the panel)
+    readonly property string kcBgMode: conf.kcBgMode
+    readonly property color kcBg: kcBgMode === "off" ? offColor : (kcBgMode === "on" ? litColor
+                                  : (kcBgMode === "media" ? mediaColor : (kcBgMode === "custom" ? conf.kcBgColor : "transparent")))
+    readonly property color kcInk: kcBgMode === "plain" ? textOnPanel : inkFor(kcBg)
+    readonly property int kcBorderW: conf.kcBorder ? conf.kcBorderWidth : 0
+    readonly property color kcBorderCol: conf.kcBorderColor
+
+    readonly property bool kcShadowOn: conf.kcShadow && kcBgMode !== "plain"   // a shadow needs a box
+    readonly property color kcShadowCol: conf.kcShadowColor
+    readonly property real kcShadowBlur: conf.kcShadowBlur / 100
+
     // ---- shapes
     readonly property int sliderRadius: conf.sliderRadius
     readonly property int largeRadius: conf.largeRadius
     readonly property int smallRadius: conf.smallRadius
     readonly property int mediaRadius: conf.mediaRadius
+    readonly property int kcRadius: conf.kcRadius
 
     // ---- media banner: same as off colour, same as lit colour, any custom colour, or (in Panel.qml) the album cover accent
     readonly property string mediaMode: conf.mediaColorMode

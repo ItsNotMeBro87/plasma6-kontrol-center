@@ -23,7 +23,7 @@ Item {
         color: b.filled ? b.fillColor : b.color
         opacity: b.filled ? 1.0 : (ma.pressed ? 0.22 : (ma.containsMouse ? 0.12 : 0))
     }
-    Kirigami.Icon {
+    SharpIcon {
         anchors.centerIn: parent
         width: b.iconSize; height: b.iconSize
         source: b.source

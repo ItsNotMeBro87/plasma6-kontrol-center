@@ -17,6 +17,7 @@ Rectangle {
     property bool showChevron: false
     signal clicked()
     signal chevronClicked()
+    property var cycle: []
     signal wheelMoved(int dir)
 
     Layout.fillWidth: true
@@ -49,7 +50,7 @@ Rectangle {
         anchors.leftMargin: 14
         anchors.rightMargin: 10
         spacing: 12
-        Kirigami.Icon {
+        SharpIcon {
             Layout.preferredWidth: 28
             Layout.preferredHeight: 28
             source: w.iconSource
@@ -70,6 +71,7 @@ Rectangle {
             MarqueeText {
                 visible: w.sub !== ""
                 text: w.sub
+                cycle: w.cycle
                 color: w.inkColor
                 font.pixelSize: 12
                 font.bold: true
@@ -77,7 +79,7 @@ Rectangle {
                 forceHover: main.containsMouse
             }
         }
-        Kirigami.Icon {
+        SharpIcon {
             visible: w.showChevron
             source: w.chevronSource
             isMask: true

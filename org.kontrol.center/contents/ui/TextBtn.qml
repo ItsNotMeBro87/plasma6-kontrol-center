@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 
 // Pill button with text; `outlined` draws a border (the main action), otherwise it is plain text.
 Rectangle {
@@ -17,7 +18,7 @@ Rectangle {
     border.width: outlined ? 1 : 0
     border.color: theme.textOnOff
     opacity: enabledBtn ? 1 : 0.4
-    Text {
+    Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
         id: lbl
         anchors.centerIn: parent
         text: tb.text

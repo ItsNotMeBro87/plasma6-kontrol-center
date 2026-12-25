@@ -4,6 +4,11 @@
 var catalog = [
   { id: "wifi",       label: "Wi-Fi",         icon: "wifi.svg",          iconOff: "wifi-off.svg",          page: "wifi" },
   { id: "bluetooth",  label: "Bluetooth",     icon: "kc-bluetooth.svg",  iconOff: "bluetooth-off.svg",     page: "bluetooth" },
+  { id: "kdeconnect", label: "KDE Connect",   icon: "device-mobile.svg", iconOff: "device-mobile.svg",     page: "kdeconnect" },
+  { id: "networks",   label: "Networks",      icon: "kc-ethernet.svg",  iconOff: "kc-ethernet-off.svg", page: "networks" },
+  { id: "wired",      label: "Wired",         icon: "kc-ethernet.svg",  iconOff: "kc-ethernet-off.svg", page: "wired" },
+  { id: "vpn",        label: "VPN",           icon: "kc-vpn.svg", page: "vpn" },
+  { id: "hotspot",    label: "Hotspot",       icon: "kc-hotspot.svg",       page: "hotspot" },
   { id: "pen",        label: "Pen Display",   icon: "device-tablet.svg", iconOff: "device-tablet-off.svg" },
   { id: "profile",    label: "Power Profile", icon: "scale.svg" },
   { id: "dnd",        label: "DND",           icon: "bell-off.svg",      iconOff: "kc-bell.svg" },
@@ -91,4 +96,4 @@ function defaultEntry(id, size) {
     return e
 }
 var defaultButtonsJson = "[{\"preset\":\"wifi\",\"size\":\"large\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"bluetooth\",\"size\":\"large\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"airplane\",\"size\":\"large\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"profile\",\"size\":\"large\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"dnd\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"caffeine\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"night\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"dark\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"mic\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"cloudflare\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"capture\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"record\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"picker\",\"size\":\"small\",\"label\":\"\",\"icon\":\"\",\"cmdOn\":\"\",\"cmdOff\":\"\",\"arg\":\"\",\"uid\":\"\"},{\"preset\":\"custom\",\"size\":\"small\",\"label\":\"Custom\",\"icon\":\"terminal-2.svg\",\"cmdOn\":\"notify-send 'Custom 1' 'ON'\",\"cmdOff\":\"notify-send 'Custom 1' 'OFF'\",\"arg\":\"\",\"uid\":\"c1\"},{\"preset\":\"custom\",\"size\":\"small\",\"label\":\"Custom\",\"icon\":\"terminal-2.svg\",\"cmdOn\":\"notify-send 'Custom 2' 'ON'\",\"cmdOff\":\"notify-send 'Custom 2' 'OFF'\",\"arg\":\"\",\"uid\":\"c2\"}]"
-var defaultOrder = "brightness,volume,large,small,media"
+var defaultOrder = "brightness,volume,large,small,media,kdeconnect"

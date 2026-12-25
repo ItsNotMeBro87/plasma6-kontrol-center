@@ -23,7 +23,9 @@ fi
 # Bluetooth: only ask bluetoothctl when a controller exists (it hangs forever otherwise)
 if [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; then
   if $T bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then echo "bt=on"; else echo "bt=off"; fi
-  n=$($T bluetoothctl devices Connected 2>/dev/null | grep -c '^Device')
+  list=$($T bluetoothctl devices Connected 2>/dev/null | grep '^Device')
+  n=$(printf '%s' "$list" | grep -c '^Device')
+  echo "btnames=$(printf '%s\n' "$list" | cut -d' ' -f3- | paste -sd '|')"
   echo "btcount=${n:-0}"
   if [ "${n:-0}" -gt 0 ]; then echo "btconn=1"; else echo "btconn=0"; fi
 else

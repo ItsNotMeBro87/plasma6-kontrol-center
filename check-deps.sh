@@ -22,7 +22,12 @@ spectacle:Capture and Record buttons
 plasma-apply-colorscheme:Dark / Light button
 kcolorchooser:Color picker fallback
 iwgetid:Wi-Fi name fallback
-warp-cli:Cloudflare button (Cloudflare WARP)"
+warp-cli:Cloudflare button (Cloudflare WARP)
+kdialog:Entering new Wi-Fi passwords, hotspot editing, KDE Connect file picker
+kdeconnect-cli:KDE Connect button and banner
+busctl:KDE Connect device details (systemd)
+zip:Sending a folder with KDE Connect
+sshfs:Browsing a device with KDE Connect"
 miss=0
 echo "== Required =="
 while IFS=: read -r c d; do

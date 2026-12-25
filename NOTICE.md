@@ -1,7 +1,7 @@
 # Kontrol Center - license notice
 
 Kontrol Center 0.7.5 Beta
-Copyright (C) 2026 ItsNotMeBro87 (Agon A.) (written with Claude)
+Copyright (C) 2026 itsnotmebro87 (written with Claude)
 https://github.com/ItsNotMeBro87/plasma6-kontrol-center
 
 This program is free software: you can redistribute it and/or modify it under the terms of the

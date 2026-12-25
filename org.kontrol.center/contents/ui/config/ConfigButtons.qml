@@ -67,6 +67,24 @@ KCMUtils.SimpleKCM {
     property bool cfg_mediaBorderDefault
     property string cfg_mediaBorderColor
     property string cfg_mediaBorderColorDefault
+    property string cfg_kcBgMode
+    property string cfg_kcBgModeDefault
+    property string cfg_kcBgColor
+    property string cfg_kcBgColorDefault
+    property bool cfg_kcBorder
+    property bool cfg_kcBorderDefault
+    property string cfg_kcBorderColor
+    property string cfg_kcBorderColorDefault
+    property int cfg_kcBorderWidth
+    property int cfg_kcBorderWidthDefault
+    property int cfg_kcRadius
+    property int cfg_kcRadiusDefault
+    property bool cfg_kcShadow
+    property bool cfg_kcShadowDefault
+    property string cfg_kcShadowColor
+    property string cfg_kcShadowColorDefault
+    property int cfg_kcShadowBlur
+    property int cfg_kcShadowBlurDefault
     property int cfg_mediaBorderWidth
     property int cfg_mediaBorderWidthDefault
     property bool cfg_mediaShadow
@@ -79,7 +97,7 @@ KCMUtils.SimpleKCM {
     property int cfg_btnShadowBlurDefault
     property int cfg_mediaShadowBlur
     property int cfg_mediaShadowBlurDefault
-    readonly property var colorKeys: ["panelShadowBlur", "btnShadowBlur", "mediaShadowBlur", "followSystem", "panelColor", "onColor", "offColor", "useAccent", "useAccentOff", "offColorCustom", "mediaColorMode", "mediaColor", "panelBorder", "panelBorderColor", "panelBorderWidth", "panelShadow", "panelShadowColor", "btnBorder", "btnBorderColor", "btnBorderWidth", "btnShadow", "btnShadowColor", "mediaBorder", "mediaBorderColor", "mediaBorderWidth", "mediaShadow", "mediaShadowColor"]
+    readonly property var colorKeys: ["panelShadowBlur", "btnShadowBlur", "mediaShadowBlur", "kcShadow", "kcShadowColor", "kcShadowBlur", "kcBgMode", "kcBgColor", "kcBorder", "kcBorderColor", "kcBorderWidth", "followSystem", "panelColor", "onColor", "offColor", "useAccent", "useAccentOff", "offColorCustom", "mediaColorMode", "mediaColor", "panelBorder", "panelBorderColor", "panelBorderWidth", "panelShadow", "panelShadowColor", "btnBorder", "btnBorderColor", "btnBorderWidth", "btnShadow", "btnShadowColor", "mediaBorder", "mediaBorderColor", "mediaBorderWidth", "mediaShadow", "mediaShadowColor"]
 
     readonly property string iconBase: Qt.resolvedUrl("../../icons/").toString()
 
@@ -102,7 +120,7 @@ KCMUtils.SimpleKCM {
     function labelFor(key) {
         var k = kindOf(key)
         var base = k === "brightness" ? "Brightness slider" : (k === "volume" ? "Volume slider"
-                   : (k === "large" ? "Large buttons" : (k === "small" ? "Small buttons" : "Media banner")))
+                   : (k === "large" ? "Large buttons" : (k === "small" ? "Small buttons" : (k === "kdeconnect" ? "KDE Connect banner" : "Media banner"))))
         var n = String(key).indexOf("#") >= 0 ? " " + String(key).split("#")[1] : ""
         return base + n
     }
@@ -125,10 +143,10 @@ KCMUtils.SimpleKCM {
     function selKind() { return kindOf(selGroup) }
     function clearSel() { selGroup = ""; selIndex = -1; selEntry = ({}) }
 
-    readonly property var kinds: ["brightness", "volume", "large", "small", "media"]
+    readonly property var kinds: ["brightness", "volume", "large", "small", "media", "kdeconnect"]
     function kindIcon(k) {
         return k === "brightness" ? "sun.svg" : (k === "volume" ? "volume.svg" : (k === "large" ? "scale.svg"
-               : (k === "small" ? "bulb.svg" : "music.svg")))
+               : (k === "small" ? "bulb.svg" : (k === "kdeconnect" ? "device-mobile.svg" : "music.svg"))))
     }
     // every kind can be added again and again (to try a look; remove it again with the bin)
     function refreshChoices() {
@@ -137,7 +155,8 @@ KCMUtils.SimpleKCM {
             { id: "volume",     label: "Volume slider" },
             { id: "large",      label: "Group of large buttons" },
             { id: "small",      label: "Group of small buttons" },
-            { id: "media",      label: "Media banner" }
+            { id: "media",      label: "Media banner" },
+            { id: "kdeconnect", label: "KDE Connect banner" }
         ]
     }
 

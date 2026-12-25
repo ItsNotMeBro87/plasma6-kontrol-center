@@ -43,12 +43,16 @@ KCMUtils.SimpleKCM {
     property bool cfg_panelShadowDefault
     property string cfg_panelShadowColor
     property string cfg_panelShadowColorDefault
+    property string cfg_sliderPercent
+    property string cfg_sliderPercentDefault
     property int cfg_sliderRadius
     property int cfg_sliderRadiusDefault
     property int cfg_largeRadius
     property int cfg_largeRadiusDefault
     property int cfg_smallRadius
     property int cfg_smallRadiusDefault
+    property int cfg_kcRadius
+    property int cfg_kcRadiusDefault
     property int cfg_mediaRadius
     property int cfg_mediaRadiusDefault
     property string cfg_offColor
@@ -75,6 +79,22 @@ KCMUtils.SimpleKCM {
     property string cfg_recentColorsDefault
     property string cfg_mediaColorMode
     property string cfg_mediaColorModeDefault
+    property string cfg_kcBgMode
+    property string cfg_kcBgModeDefault
+    property string cfg_kcBgColor
+    property string cfg_kcBgColorDefault
+    property bool cfg_kcBorder
+    property bool cfg_kcBorderDefault
+    property string cfg_kcBorderColor
+    property string cfg_kcBorderColorDefault
+    property int cfg_kcBorderWidth
+    property int cfg_kcBorderWidthDefault
+    property bool cfg_kcShadow
+    property bool cfg_kcShadowDefault
+    property string cfg_kcShadowColor
+    property string cfg_kcShadowColorDefault
+    property int cfg_kcShadowBlur
+    property int cfg_kcShadowBlurDefault
     property string cfg_mediaColor
     property string cfg_mediaColorDefault
     property bool cfg_mediaShowIdle
@@ -292,6 +312,13 @@ KCMUtils.SimpleKCM {
             suffix: "px"
             onEdited: function(v) { page.cfg_mediaRadius = v }
         }
+        SliderField {
+            Kirigami.FormData.label: "KDE Connect banner:"
+            value: page.cfg_kcRadius
+            to: 30
+            suffix: "px"
+            onEdited: function(v) { page.cfg_kcRadius = v }
+        }
         QQC2.Label {
             Kirigami.FormData.label: ""
             text: "The Wi-Fi, Bluetooth, Picker and Sound pages use the radius of the button that opened them."
@@ -300,8 +327,8 @@ KCMUtils.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 26
         }
 
-        // ---------------- Button and Slider Colors ----------------
-        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Button and Slider Colors" }
+        // ---------------- Button and Sliders ----------------
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Button and Sliders" }
         QQC2.CheckBox {
             Kirigami.FormData.label: "On color:"
             text: "Use the brightest shade of my Plasma accent color"
@@ -383,6 +410,88 @@ KCMUtils.SimpleKCM {
             wrapMode: Text.WordWrap
             opacity: 0.7
             Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+        }
+
+        QQC2.ComboBox {
+            Kirigami.FormData.label: "Slider percentage:"
+            textRole: "label"
+            valueRole: "value"
+            model: [ { label: "Show on hover and slide", value: "hover" },
+                     { label: "Always show", value: "always" },
+                     { label: "Hidden", value: "hidden" } ]
+            currentIndex: page.cfg_sliderPercent === "always" ? 1 : (page.cfg_sliderPercent === "hidden" ? 2 : 0)
+            onActivated: page.cfg_sliderPercent = currentValue
+        }
+
+        // ---------------- KDE Connect banner ----------------
+        Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "KDE Connect banner" }
+        QQC2.ComboBox {
+            Kirigami.FormData.label: "Background:"
+            textRole: "label"
+            valueRole: "value"
+            readonly property var values: ["plain", "off", "on", "media", "custom"]
+            model: [ { label: "Plain (no box, follows the panel)", value: "plain" }, { label: "Button off color", value: "off" },
+                     { label: "Button on color", value: "on" }, { label: "Same as media banner", value: "media" },
+                     { label: "Custom color", value: "custom" } ]
+            currentIndex: Math.max(0, values.indexOf(page.cfg_kcBgMode))
+            onActivated: page.cfg_kcBgMode = currentValue
+        }
+        ColorField {
+            Kirigami.FormData.label: "Custom color:"
+            visible: page.cfg_kcBgMode === "custom"
+            recent: page.recentList
+            value: page.cfg_kcBgColor
+            onPicked: function(h) { page.setColor("kcBgColor", h) }
+        }
+        QQC2.CheckBox {
+            Kirigami.FormData.label: "Border:"
+            text: "Show a border"
+            checked: page.cfg_kcBorder
+            onToggled: page.cfg_kcBorder = checked
+        }
+        ColorField {
+            visible: page.cfg_kcBorder
+            recent: page.recentList
+            value: page.cfg_kcBorderColor
+            onPicked: function(h) { page.setColor("kcBorderColor", h) }
+        }
+        SliderField {
+            Kirigami.FormData.label: "Border width:"
+            visible: page.cfg_kcBorder
+            from: 1
+            to: 8
+            value: page.cfg_kcBorderWidth
+            suffix: "px"
+            onEdited: function(v) { page.cfg_kcBorderWidth = v }
+        }
+        QQC2.CheckBox {
+            Kirigami.FormData.label: "Shadow color:"
+            text: "Show a shadow"
+            checked: page.cfg_kcShadow
+            onToggled: {
+                page.cfg_kcShadow = checked
+                if (checked && page.cfg_kcBgMode === "plain") page.cfg_kcBgMode = "media"   // a shadow needs a box
+            }
+        }
+        QQC2.Label {
+            visible: page.cfg_kcBgMode === "plain"
+            text: "A shadow needs a box: turning it on switches to the media banner color."
+            opacity: 0.7
+        }
+        ColorField {
+            visible: page.cfg_kcShadow
+            recent: page.recentList
+            value: page.cfg_kcShadowColor
+            onPicked: function(h) { page.setColor("kcShadowColor", h) }
+        }
+        SliderField {
+            Kirigami.FormData.label: "Shadow blur:"
+            visible: page.cfg_kcShadow
+            from: 0
+            to: 100
+            value: page.cfg_kcShadowBlur
+            suffix: "%"
+            onEdited: function(v) { page.cfg_kcShadowBlur = v }
         }
 
         // ---------------- Media banner ----------------

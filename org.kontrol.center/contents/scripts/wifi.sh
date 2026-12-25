@@ -9,6 +9,7 @@
 #   wifi.sh disconnect
 #   wifi.sh forget HEXSSID
 T="timeout"
+. "$(dirname "$0")/psk.sh"
 unhex() { printf '%b' "$(printf '%s' "$1" | sed 's/../\\x&/g')"; }
 tohex() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
 iface() { nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}'; }
@@ -56,25 +57,22 @@ case "$1" in
   rescan)
     nmcli device wifi rescan >/dev/null 2>&1
     ;;
-  connect)
-    ssid=$(unhex "$2"); pw=""; [ -n "$3" ] && pw=$(unhex "$3")
-    ifc=$(iface)
-    name=$(saved_name "$ssid")
-    if [ -n "$name" ] && [ -z "$pw" ]; then
-      out=$(nmcli -w 25 connection up id "$name" 2>&1); rc=$?
-    elif [ -n "$name" ]; then
-      nmcli connection modify id "$name" wifi-sec.psk "$pw" >/dev/null 2>&1
-      out=$(nmcli -w 25 connection up id "$name" 2>&1); rc=$?
-    elif [ -n "$pw" ]; then
-      out=$(nmcli -w 25 device wifi connect "$ssid" password "$pw" ${ifc:+ifname "$ifc"} 2>&1); rc=$?
-    else
-      out=$(nmcli -w 25 device wifi connect "$ssid" ${ifc:+ifname "$ifc"} 2>&1); rc=$?
-    fi
-    if [ $rc -eq 0 ]; then echo "ok"; else
-      # a brand new network that failed (usually a wrong password) must not stay behind as a saved network
-      [ -z "$name" ] && nmcli connection delete id "$ssid" >/dev/null 2>&1
-      echo "fail|$(printf '%s' "$out" | tail -n1)"
-    fi
+  connect)   # saved or open network: no password involved
+    ssid=$(unhex "$2"); ifc=$(iface); name=$(saved_name "$ssid")
+    if [ -n "$name" ]; then out=$(nmcli -w 25 connection up id "$name" 2>&1); rc=$?
+    else out=$(nmcli -w 25 device wifi connect "$ssid" ${ifc:+ifname "$ifc"} 2>&1); rc=$?; fi
+    if [ $rc -eq 0 ]; then echo "ok"; else echo "fail|$(printf '%s' "$out" | tail -n1)"; fi
+    ;;
+  ask)       # new protected network
+    ssid=$(unhex "$2"); ifc=$(iface)
+    command -v kdialog >/dev/null || { say "Install kdialog to enter Wi-Fi passwords"; exit 0; }
+    pw=$(kdialog --title "Wi-Fi" --password "Password for $ssid") || exit 0
+    sec=$(nmcli -t --escape no -f SECURITY,SSID device wifi list --rescan no 2>/dev/null | S="$ssid" awk -F: '{s=$1; sub(/^[^:]*:/,""); if ($0==ENVIRON["S"]) {print s; exit}}')
+    km=wpa-psk; case $sec in *WPA2*|*WPA1*) ;; *WPA3*) km=sae ;; esac
+    uuid=$(cat /proc/sys/kernel/random/uuid)
+    nmcli connection add type wifi con-name "$ssid" ssid "$ssid" ifname "${ifc:-*}" connection.uuid "$uuid" wifi-sec.key-mgmt $km >/dev/null 2>&1
+    if set_psk "$uuid" "$pw" && nmcli -w 25 connection up uuid "$uuid" >/dev/null 2>&1; then say "Connected to $ssid"
+    else nmcli connection delete uuid "$uuid" >/dev/null 2>&1; say "Could not connect to $ssid"; fi
     ;;
   disconnect)
     ifc=$(iface); [ -n "$ifc" ] && nmcli device disconnect "$ifc" >/dev/null 2>&1

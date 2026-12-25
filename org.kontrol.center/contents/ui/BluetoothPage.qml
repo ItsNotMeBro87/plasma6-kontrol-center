@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "Presets.js" as Presets
@@ -32,8 +33,8 @@ ColumnLayout {
     Card {
         theme: pg.th; src: pg.src
         visible: ctl.btRequest !== null && pg.usable
-        Text { text: ctl.t("pair_title", { name: ctl.btRequest ? ctl.btRequest.name : "" }); color: th.textOnOff; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; text: ctl.t("pair_title", { name: ctl.btRequest ? ctl.btRequest.name : "" }); color: th.textOnOff; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             text: {
                 var r = ctl.btRequest
                 if (!r) return ""
@@ -44,7 +45,7 @@ ColumnLayout {
             }
             color: th.textOnOff; font.pixelSize: 13; wrapMode: Text.WordWrap; Layout.fillWidth: true
         }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             visible: ctl.btRequest !== null && (ctl.btRequest.kind === "confirm" || ctl.btRequest.kind === "show") && ctl.btRequest.code !== ""
             text: ctl.btRequest ? ctl.btRequest.code : ""
             color: th.litColor; font.pixelSize: 24; font.bold: true; font.letterSpacing: 3
@@ -91,16 +92,16 @@ ColumnLayout {
     // ---- devices
     Card {
         theme: pg.th; src: pg.src
-        Text { visible: ctl.btMissing; text: ctl.t("bt_missing"); color: th.textOnOff; font.pixelSize: 14; font.bold: true }
-        Text { visible: !ctl.btMissing && !ctl.btOn; text: ctl.t("bt_off"); color: th.textOnOff; font.pixelSize: 14; font.bold: true }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; visible: ctl.btMissing; text: ctl.t("bt_missing"); color: th.textOnOff; font.pixelSize: 14; font.bold: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; visible: !ctl.btMissing && !ctl.btOn; text: ctl.t("bt_off"); color: th.textOnOff; font.pixelSize: 14; font.bold: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             visible: pg.usable && ctl.btDevices.length === 0
             text: ctl.t("no_devices"); color: th.textOnOff; opacity: 0.8; font.pixelSize: 13
             wrapMode: Text.WordWrap; Layout.fillWidth: true
         }
-        Text { visible: pg.usable && pg.connList.length > 0; text: ctl.t("connected_h"); color: th.textOnOff; font.pixelSize: 16; font.bold: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; visible: pg.usable && pg.connList.length > 0; text: ctl.t("connected_h"); color: th.textOnOff; font.pixelSize: 16; font.bold: true }
         Repeater { model: pg.usable ? pg.connList : []; delegate: DevRow { ctl: pg.ctl; src: pg.src; d: modelData; open: pg.openMap[modelData.mac] === true; onToggleOpen: pg.toggleOpen(modelData.mac) } }
-        Text { visible: pg.usable && pg.availList.length > 0; text: ctl.t("available_h"); color: th.textOnOff; font.pixelSize: 16; font.bold: true; Layout.topMargin: 4 }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; visible: pg.usable && pg.availList.length > 0; text: ctl.t("available_h"); color: th.textOnOff; font.pixelSize: 16; font.bold: true; Layout.topMargin: 4 }
         Repeater { model: pg.usable ? pg.availList : []; delegate: DevRow { ctl: pg.ctl; src: pg.src; d: modelData; open: pg.openMap[modelData.mac] === true; onToggleOpen: pg.toggleOpen(modelData.mac) } }
     }
 }

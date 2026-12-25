@@ -15,6 +15,7 @@ Item {
     property string label: ""
     property bool active: false
     property bool showNotch: false
+    property var cycle: []
     signal clicked()
     signal notchClicked()
     signal wheelMoved(int dir)
@@ -36,7 +37,7 @@ Item {
         border.width: r.theme.btnBorderW
         border.color: r.theme.btnBorderCol
         Behavior on color { ColorAnimation { duration: 150 } }
-        Kirigami.Icon {
+        SharpIcon {
             anchors.centerIn: parent
             width: 24; height: 24
             source: r.iconSource
@@ -69,7 +70,7 @@ Item {
         color: Qt.tint(r.theme.offColor, Qt.rgba(ink.r, ink.g, ink.b, r.overNotch ? 0.55 : 0.38))
         border.width: 2
         border.color: r.theme.panelBase
-        Kirigami.Icon {
+        SharpIcon {
             anchors.centerIn: parent
             width: 10; height: 10
             rotation: 45                      // the right-pointing chevron now points to the bottom right
@@ -84,6 +85,7 @@ Item {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: r.label
+        cycle: r.cycle
         color: r.theme.textOnPanel
         font.pixelSize: 12
         font.bold: true

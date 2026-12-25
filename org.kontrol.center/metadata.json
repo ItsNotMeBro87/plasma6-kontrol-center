@@ -4,11 +4,16 @@
     "Name": "Kontrol Center",
     "Description": "A fully configurable control center: sliders, toggles, scripts, media banner, colour picker history, and Wi-Fi, Bluetooth and sound pages inside the panel.",
     "Icon": "preferences-system",
-    "Authors": [{ "Name": "ItsNotMeBro87 (Agon A.)" }],
+    "Authors": [
+      {
+        "Name": "itsnotmebro87"
+      }
+    ],
     "Category": "System Information",
     "License": "GPL-3.0+",
-    "Version": "0.7.7 Beta",
-    "Website": "https://github.com/ItsNotMeBro87/plasma6-kontrol-center"
+    "Version": "0.8.2.3 Beta",
+    "Website": "https://github.com/ItsNotMeBro87/plasma6-kontrol-center",
+    "Copyright": "Written with Claude, without warranty.\nIcons: Tabler (MIT), Lucide (ISC)."
   },
   "KPackageStructure": "Plasma/Applet",
   "X-Plasma-API-Minimum-Version": "6.0"

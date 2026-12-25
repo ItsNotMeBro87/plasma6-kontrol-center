@@ -16,14 +16,16 @@ A fully configurable control center widget for the KDE Plasma 6 panel. You decid
 
 - **Native Plasma widget.** Written in QML with small shell scripts, so it should stay light on memory.
 - **Brightness.** Control screen brightness for external monitors and laptops.
-- **Volume slider.** Control the volume via click or scrollwheel.
-- **Prebuilt Smart Toggles.** Wi-Fi shows *Off / On / the network name*. Bluetooth shows *Off / On - Not connected / Connected (N devices)*. Also Power Profile, Do Not Disturb, Caffeine (keep awake), Night Light, Dark / Light mode, Airplane mode, Cloudflare WARP, Mic, Color Picker, Screenshot and Screen Recording (Spectacle). Airplane mode remembers whether Wi-Fi and Bluetooth were on and puts them back that way; after login, Wi-Fi, Bluetooth and Airplane mode return to how you last left them.
+- **Volume slider.** Control the volume via click or scrollwheel. Muting keeps the level, greyed out. Sliders can show a percentage.
+- **Networks, VPN and Hotspot.** One page for wired, Wi-Fi, hotspot, VPN and Bluetooth internet, plus separate Wired, VPN and Hotspot buttons with a default VPN.
+- **KDE Connect.** A button, page and banner with signal and battery, file and folder sharing, ring, browse, SMS and drag and drop.
+- **Prebuilt Smart Toggles.** Wi-Fi shows *Off / On / the network name*. Bluetooth shows *Off / On / the device name / Connected (N)*. Also Power Profile, Do Not Disturb, Caffeine (keep awake), Night Light, Dark / Light mode, Airplane mode, Cloudflare WARP, Mic, Color Picker, Screenshot and Screen Recording (Spectacle). Airplane mode remembers whether Wi-Fi and Bluetooth were on and puts them back that way; after login, Wi-Fi, Bluetooth and Airplane mode return to how you last left them.
 - **Custom buttons.** Add *Custom* buttons with an ON command and an OFF command or your own toggle script.
 - **Media banner.** Works with any MPRIS player (Spotify, YouTube Music, Firefox, VLC, etc). Its color can follow the album cover's accent, in a dark or a light shade.
-- **Long text scrolls.** Text that does not fit (a long network name, "On - Not connected", a song or album title ...) is cut with "..." and scrolls from right to left while the mouse is over it.
-- **Custom layout.** Drag and drop the parts (brightness, volume, large buttons, small buttons, media banner) into any order and can be reordered by drag and drop. If everything does not fit on the screen, scroll arrows appear.
+- **Long text scrolls.** Text that does not fit (a long network name, a device name, a song or album title ...) is cut with "..." and scrolls from right to left while the mouse is over it.
+- **Custom layout.** Drag and drop the parts (brightness, volume, large buttons, small buttons, media banner, KDE Connect banner) into any order and can be reordered by drag and drop. If everything does not fit on the screen, scroll arrows appear.
 - **Layout profiles.** Save the layout only, or the layout with the current colors, under a name and load it again later. Profiles are plain files on your PC, with no limit on how many.
-- **Custom shapes.** Separate corner radius for the panel, slider bars, large buttons, small buttons and the media banner (from boxy to pill-shaped), a panel width you can change, and a **Scale** that enlarges or shrinks the whole widget.
+- **Custom shapes.** Separate corner radius for the panel, slider bars, large buttons, small buttons, the media banner and the KDE Connect banner (from boxy to pill-shaped), a panel width you can change, and a **Scale** that enlarges or shrinks the whole widget.
 - **Custom colors.** Choose colors yourself (36 quick swatches: recent, dark and light), or just follow your Plasma accent. Optional border and shadow (with adjustable shadow blur) for the panel, buttons and banner, and text that stays readable on a see-through panel.
 - **Custom icons.** It comes packed with pre-built icons, but if you're not satisfied, you can customize and change them to your own liking.
 - **Languages.** The popup can be shown in English, Bahasa Indonesia, Deutsch, Español, Français, 日本語, Português, 한국어, Русский, 中文 (简体) or العربية (right-to-left). The translations were written by hand and by Claude, so wording may be off in places.
@@ -51,11 +53,11 @@ and Nobara, openSUSE Tumbleweed and Leap 16, Debian 13, KDE neon, Kubuntu 25.04 
 
 ### B. Via the `.plasmoid` file
 
-1. Download `kontrol-center-0.7.7-beta.plasmoid` from the [Releases](https://github.com/ItsNotMeBro87/plasma6-kontrol-center/releases) page.
+1. Download `kontrol-center-0.8.2.3-beta.plasmoid` from the [Releases](https://github.com/ItsNotMeBro87/plasma6-kontrol-center/releases) page.
 2. Install it, either from a terminal:
 
    ```bash
-   kpackagetool6 -t Plasma/Applet -i kontrol-center-0.7.7-beta.plasmoid
+   kpackagetool6 -t Plasma/Applet -i kontrol-center-0.8.2.3-beta.plasmoid
    ```
 
    or from the desktop: right-click the panel or desktop, **Add or Manage Widgets...**, **Get New...**, **Install Widget From Local File...**, and pick the file.
@@ -69,7 +71,7 @@ To update later, run the same command with `-u` instead of `-i`, then restart Pl
 ```bash
 git clone https://github.com/ItsNotMeBro87/plasma6-kontrol-center.git
 cd plasma6-kontrol-center
-./install.sh
+bash install.sh
 ```
 
 `install.sh` also downloads the real [Tabler](https://tabler.io/icons) button icons (it needs `curl`). If that fails, the bundled icons are used, so it is optional.
@@ -93,6 +95,10 @@ Run `./check-deps.sh` (it is in this repository) to see what is missing on your 
 | Wi-Fi button and page | `nmcli` | NetworkManager |
 | Bluetooth button and page | `bluetoothctl` | bluez (bluez-utils on Arch) |
 | Bluetooth pairing requests in the widget | `python3` with `gi` (PyGObject) | python-gobject / python3-gi |
+| Networks, Wired, VPN, Hotspot | `nmcli`, `notify-send` | NetworkManager, libnotify |
+| New Wi-Fi password, hotspot editing, file picker | `kdialog` | kdialog |
+| KDE Connect button and banner | `kdeconnect-cli`, `busctl` | kdeconnect (and systemd) |
+| Send folder, browse device | `zip`, `sshfs` | zip, sshfs |
 | Airplane button | `rfkill` | util-linux or rfkill |
 | Volume and mic | `wpctl`, `pactl` | WirePlumber, PipeWire-Pulse / PulseAudio tools |
 | Sound page | `pactl` 16 or newer (needs `--format=json`) | PipeWire-Pulse / PulseAudio tools |
@@ -118,7 +124,7 @@ If a package name is not found on your release, look up the right one (see the e
 ```bash
 sudo pacman -S --needed networkmanager bluez bluez-utils wireplumber pipewire-pulse libpulse \
   playerctl wl-clipboard libnotify glib2 util-linux power-profiles-daemon ddcutil brightnessctl \
-  wireless_tools python-gobject kcolorchooser spectacle systemsettings kscreen kde-cli-tools
+  wireless_tools python-gobject kcolorchooser spectacle systemsettings kscreen kde-cli-tools kdialog kdeconnect zip sshfs
 ```
 
 **Fedora KDE, Nobara**
@@ -126,7 +132,7 @@ sudo pacman -S --needed networkmanager bluez bluez-utils wireplumber pipewire-pu
 ```bash
 sudo dnf install NetworkManager bluez wireplumber pipewire-pulseaudio pulseaudio-utils playerctl \
   wl-clipboard libnotify glib2 util-linux power-profiles-daemon ddcutil brightnessctl wireless-tools \
-  python3-gobject kcolorchooser spectacle plasma-systemsettings kscreen kde-cli-tools
+  python3-gobject kcolorchooser spectacle plasma-systemsettings kscreen kde-cli-tools kdialog kde-connect zip fuse-sshfs
 ```
 
 Newer Fedora uses `tuned-ppd` for power profiles by default, which can conflict with
@@ -138,7 +144,7 @@ Newer Fedora uses `tuned-ppd` for power profiles by default, which can conflict 
 sudo apt install network-manager bluez wireplumber pipewire-pulse pulseaudio-utils playerctl \
   wl-clipboard libnotify-bin libglib2.0-bin rfkill power-profiles-daemon ddcutil brightnessctl \
   wireless-tools python3-gi kcolorchooser spectacle systemsettings kscreen libkscreen-bin \
-  kde-cli-tools libkf6config-bin
+  kde-cli-tools libkf6config-bin kdialog kdeconnect zip sshfs
 ```
 
 **openSUSE Tumbleweed**
@@ -146,7 +152,7 @@ sudo apt install network-manager bluez wireplumber pipewire-pulse pulseaudio-uti
 ```bash
 sudo zypper install NetworkManager bluez wireplumber pipewire-pulseaudio pulseaudio-utils playerctl \
   wl-clipboard libnotify-tools glib2-tools rfkill power-profiles-daemon ddcutil brightnessctl \
-  wireless-tools python3-gobject kcolorchooser spectacle systemsettings6 libkscreen6-plugin kde-cli-tools6
+  wireless-tools python3-gobject kcolorchooser spectacle systemsettings6 libkscreen6-plugin kde-cli-tools6 kdialog kdeconnect-kde zip sshfs
 ```
 
 **After installing**
@@ -190,14 +196,15 @@ Right-click the widget and choose **Configure Kontrol Center...**.
   affects all blurred windows, and is off by default).
 - **Button Corner Radius:** separate radius for slider bars, large buttons, small buttons and the media banner.
   The Wi-Fi, Bluetooth, Picker and Sound pages use the radius of the button that opened them.
-- **Button and Slider Colors:** On color, Off color, and optional border and shadow colors. Every color field has
+- **KDE Connect banner:** plain (on the panel) or a colored box, with optional border and shadow.
+- **Button and Sliders:** slider percentage (on hover and slide, always, hidden), On color, Off color, and optional border and shadow colors. Every color field has
   swatches (12 recent, 12 dark, 12 light), a color dialog and a hex box. You can follow the Plasma accent color or
   the system light / dark mode. With *follow system* on, only the panel color is locked.
 - **Media banner:** same as the off-state buttons, same as the lit buttons, **album cover accent - dark**, **album cover accent - light**, or a custom color; plus optional border and shadow.
 
 **Layout and Buttons**
 
-- **Order of the parts:** drag the parts (brightness, volume, large buttons, small buttons, media banner) to
+- **Order of the parts:** drag the parts (brightness, volume, large buttons, small buttons, media banner, KDE Connect banner) to
   reorder them, or use the arrows. Add parts again with **Add**; each kind can exist several times. Remove
   one with the bin icon.
 - **Buttons:** click a button to edit it (name, icon, command). Drag buttons to reorder them inside their group. A button can appear several times, for example once large and once small.
@@ -259,11 +266,11 @@ https://github.com/user-attachments/assets/0e99da14-9b41-4eb9-ad5a-564da76f599d
   anything important.
 - **It may not be updated.** The author may be busy, so fixes and new features are not promised.
 - **Beta software.** Settings and file formats may change between versions.
-- **The Wi-Fi, Bluetooth and Sound pages are new in 0.7.7** and have had the least testing. Bluetooth pairing
+- **Hotspot and VPN have not been tested** on working hardware or with a real provider.
+- Bluetooth pairing
   in particular depends on your BlueZ version and on KDE's own Bluetooth agent. If something breaks, please
   open an issue with the output of the matching script (see Troubleshooting).
-- A Wi-Fi password is passed to `nmcli` on its command line for a moment (the standard way for scripts), so
-  another program running as the same user could see it during that moment.
+- New Wi-Fi passwords are typed in a KDE dialog and sent to NetworkManager without appearing on a command line.
 - Not tested on every distro, GPU, monitor or Plasma version. Plasma 5 is not supported.
 
 ## Issues
@@ -278,7 +285,7 @@ Wayland, the Kontrol Center version, what you expected, what happened, and the o
 
 ## Credits and license
 
-- Written with Claude by ItsNotMeBro87. Version 0.7.7 Beta.
+- Written with Claude by itsnotmebro87. Version 0.8.2.3 Beta.
 - Button icons: [Tabler Icons](https://tabler.io/icons) (MIT) and Lucide (ISC), plus a few hand-drawn icons used as fallbacks. See [NOTICE.md](NOTICE.md).
 - Licensed under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE). In short:
   you can use, study, share and modify it, and if you share a modified version it must stay open source

@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import QtQuick.Effects
 import org.kde.kirigami as Kirigami
@@ -16,6 +17,10 @@ Rectangle {
     property real dragValue: 0
     property color trackColor: theme.offColor
     readonly property real shown: dragging ? dragValue : value
+    readonly property bool percentShown: theme.sliderPercent === "always"
+                                         || (theme.sliderPercent === "hover" && (ma.containsMouse || dragging))
+    property bool muted: false     // keeps the level, drawn greyed out
+    readonly property color fillColor: muted ? Qt.hsla(Math.max(0, theme.litColor.hslHue), theme.litColor.hslSaturation * 0.15, theme.litColor.hslLightness, 1) : theme.litColor
     signal moved(real v)
     signal iconClicked()
 
@@ -38,34 +43,55 @@ Rectangle {
         shadowVerticalOffset: 2
     }
 
-    Rectangle {
-        visible: s.shown > 0
-        width: Math.min(s.width, Math.max(s.height, s.width * s.shown))
+    // Icon, percentage and label. Drawn twice: in the track ink, and again clipped to the filled part in the lit ink,
+    // so they stay readable while the bar passes under them.
+    component Face: Item {
+        id: face
+        property color ink
+        property Item bar
+        width: face.bar.width
+        height: face.bar.height
+        SharpIcon {
+            source: face.bar.iconSource
+            isMask: true
+            color: face.ink
+            width: 22; height: 22
+            x: 12
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+            Text {
+                renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering
+                visible: face.bar.label !== ""
+                text: face.bar.label
+                color: face.ink
+                opacity: 0.8
+                font.pixelSize: 11
+                font.bold: true
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, face.bar.width * 0.45)
+            }
+            Text {
+                renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering
+                visible: face.bar.percentShown
+                text: Math.round(face.bar.shown * 100) + "%"
+                color: face.ink
+                font.pixelSize: 11
+                font.bold: true
+            }
+        }
+    }
+    Face { bar: s; ink: s.theme.textOnOff }
+    Item {   // the fill: cut off at the exact value, following the rounded left end of the bar
+        width: s.width * Math.max(0, Math.min(1, s.shown))
         height: s.height
-        radius: s.radius
-        color: s.theme.litColor
-    }
-    Kirigami.Icon {
-        source: s.iconSource
-        isMask: true
-        color: s.shown > 0 ? s.theme.textOnOn : s.theme.textOnOff
-        width: 22; height: 22
-        anchors.left: parent.left
-        anchors.leftMargin: 12
-        anchors.verticalCenter: parent.verticalCenter
-    }
-    Text {
-        visible: s.label !== ""
-        text: s.label
-        color: s.theme.textOnOff
-        opacity: 0.8
-        font.pixelSize: 11
-        font.bold: true
-        elide: Text.ElideRight
-        width: Math.min(implicitWidth, s.width * 0.45)
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        anchors.verticalCenter: parent.verticalCenter
+        clip: true
+        Rectangle { width: s.width; height: s.height; radius: s.radius; color: s.fillColor }
+        Face { bar: s; ink: s.theme.textOnOn }
     }
     Rectangle {   // border on top, so it is not hidden by the filled part
         anchors.fill: parent
@@ -76,7 +102,11 @@ Rectangle {
         visible: s.theme.btnBorderW > 0
     }
     MouseArea {
+        id: ma
         anchors.fill: parent
+        hoverEnabled: true
+        property bool iconPress: false     // pressed on the icon: a click mutes, a drag sets the value
+        property real pressX: 0
         cursorShape: Qt.PointingHandCursor
         preventStealing: true     // a scrolling panel must not take over a slider drag
         function update(mx) {
@@ -86,13 +116,18 @@ Rectangle {
             s.moved(v)
         }
         onPressed: function(m) {
-            if (s.iconClickable && m.x < 46) { s.iconClicked(); return }
+            pressX = m.x
+            iconPress = s.iconClickable && m.x < 46
+            if (iconPress) return
             s.dragging = true
             update(m.x)
         }
-        onPositionChanged: function(m) { if (s.dragging) update(m.x) }
-        onReleased: s.dragging = false
-        onCanceled: s.dragging = false
+        onPositionChanged: function(m) {
+            if (iconPress && Math.abs(m.x - pressX) > 4) { iconPress = false; s.dragging = true }
+            if (s.dragging) update(m.x)
+        }
+        onReleased: { if (iconPress) s.iconClicked(); iconPress = false; s.dragging = false }
+        onCanceled: { iconPress = false; s.dragging = false }
         onWheel: function(w) {
             var dir = w.angleDelta.y > 0 ? 1 : (w.angleDelta.y < 0 ? -1 : 0)
             if (dir !== 0) {

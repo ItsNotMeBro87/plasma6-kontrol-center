@@ -29,6 +29,9 @@
       <min>0</min>
       <max>100</max>
     </entry>
+    <entry name="sliderPercent" type="String">
+      <default>hover</default>
+    </entry>
     <entry name="sliderRadius" type="Int">
       <default>8</default>
       <min>0</min>
@@ -141,6 +144,44 @@
     <entry name="btnShadowColor" type="String">
       <default>#000000</default>
     </entry>
+    <entry name="kcBgMode" type="String">
+      <default>plain</default>
+    </entry>
+    <entry name="kcBgColor" type="String">
+      <default>#737373</default>
+    </entry>
+    <entry name="kcBorder" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="kcBorderColor" type="String">
+      <default>#808080</default>
+    </entry>
+    <entry name="kcBorderWidth" type="Int">
+      <default>1</default>
+    </entry>
+    <entry name="kcRadius" type="Int">
+      <default>10</default>
+      <min>0</min>
+      <max>30</max>
+    </entry>
+    <entry name="kcShadow" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="kcShadowColor" type="String">
+      <default>#000000</default>
+    </entry>
+    <entry name="kcShadowBlur" type="Int">
+      <default>50</default>
+    </entry>
+    <entry name="defaultVpn" type="String">
+      <default></default>
+    </entry>
+    <entry name="lastWired" type="String">
+      <default></default>
+    </entry>
+    <entry name="lastVpn" type="String">
+      <default></default>
+    </entry>
     <entry name="mediaBorder" type="Bool">
       <default>false</default>
     </entry>
@@ -181,7 +222,7 @@
   </group>
   <group name="Layout">
     <entry name="sectionOrder" type="String">
-      <default>brightness,volume,large,small,media</default>
+      <default>brightness,volume,large,small,media,kdeconnect</default>
     </entry>
     <entry name="buttonsJson" type="String">
       <default>[{"preset":"wifi","size":"large","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"bluetooth","size":"large","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"airplane","size":"large","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"profile","size":"large","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"dnd","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"caffeine","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"night","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"dark","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"mic","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"cloudflare","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"capture","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"record","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"picker","size":"small","label":"","icon":"","cmdOn":"","cmdOff":"","arg":"","uid":""},{"preset":"custom","size":"small","label":"Custom","icon":"terminal-2.svg","cmdOn":"notify-send 'Custom 1' 'ON'","cmdOff":"notify-send 'Custom 1' 'OFF'","arg":"","uid":"c1"},{"preset":"custom","size":"small","label":"Custom","icon":"terminal-2.svg","cmdOn":"notify-send 'Custom 2' 'ON'","cmdOff":"notify-send 'Custom 2' 'OFF'","arg":"","uid":"c2"}]</default>

@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
@@ -20,12 +21,12 @@ ColumnLayout {
         readonly property int cols: Math.max(2, Math.floor((pg.width - 2 * pad + 6) / 90))
         readonly property real cellW: (pg.width - 2 * pad - (cols - 1) * 6) / cols
 
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             visible: ctl.pickerHistory.length === 0
             text: ctl.t("picker_empty"); color: th.textOnOff; font.pixelSize: 13
             wrapMode: Text.WordWrap; Layout.fillWidth: true; Layout.margins: 4
         }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             visible: ctl.pickerHistory.length > 0
             text: ctl.t("picker_hint"); color: th.textOnOff; opacity: 0.8; font.pixelSize: 12
             Layout.leftMargin: 2
@@ -52,7 +53,7 @@ ColumnLayout {
                         radius: parent.radius
                         color: Qt.rgba(0, 0, 0, 0.55)
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: parent.radius; color: parent.color }
-                        Text {
+                        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
                             anchors.centerIn: parent
                             text: ctl.copiedHex === sw.hex ? ctl.t("copied") : sw.hex
                             color: "white"; font.pixelSize: 11; font.bold: true
@@ -70,7 +71,7 @@ ColumnLayout {
                         anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 4
                         width: 24; height: 24; radius: Math.min(6, th.cardRadius(pg.src))
                         color: dma.containsMouse ? "#e5201e" : Qt.rgba(0, 0, 0, 0.6)
-                        Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: pg.ic("trash.svg"); isMask: true; color: "white" }
+                        SharpIcon { anchors.centerIn: parent; width: 16; height: 16; source: pg.ic("trash.svg"); isMask: true; color: "white" }
                         MouseArea { id: dma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ctl.removeHistory(sw.hex) }
                     }
                 }

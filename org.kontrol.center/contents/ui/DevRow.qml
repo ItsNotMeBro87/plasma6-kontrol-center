@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.plasmoid
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import "Presets.js" as Presets
@@ -18,7 +19,7 @@ RowBox {
         Layout.fillWidth: true
         Layout.preferredHeight: 34
         spacing: 6
-        Kirigami.Icon {
+        SharpIcon {
             Layout.preferredWidth: 20; Layout.preferredHeight: 20
             source: dr.ic(Presets.btIcon(dr.d.icon, dr.d.name)); isMask: true; color: dr.th.textOnOff
         }
@@ -27,11 +28,11 @@ RowBox {
             text: dr.d.name; color: dr.th.textOnOff; font.pixelSize: 14; font.bold: true
             forceHover: dr.hovered
         }
-        Text {
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering;
             visible: dr.d.sig >= 0 && !dr.busy
             text: dr.d.sig + "%"; color: dr.th.textOnOff; font.pixelSize: 13
         }
-        Text { visible: dr.busy; text: "..."; color: dr.th.textOnOff; font.pixelSize: 14; font.bold: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; visible: dr.busy; text: "..."; color: dr.th.textOnOff; font.pixelSize: 14; font.bold: true }
         // connected: red disconnect; available: connect
         IconBtn {
             visible: dr.d.connected; enabled: !dr.busy
@@ -60,14 +61,14 @@ RowBox {
     RowLayout {
         visible: dr.open
         Layout.fillWidth: true
-        Text { text: ctl.t("auto_reconnect"); color: dr.th.textOnOff; font.pixelSize: 13; Layout.fillWidth: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; text: ctl.t("auto_reconnect"); color: dr.th.textOnOff; font.pixelSize: 13; Layout.fillWidth: true }
         ToggleSwitch { theme: dr.th; small: true; checked: dr.d.trusted; onToggled: function(v) { ctl.btTrust(dr.d.mac, v) } }
     }
     RowLayout {
         visible: dr.open
         Layout.fillWidth: true
         Layout.bottomMargin: 4
-        Text { text: ctl.t("address"); color: dr.th.textOnOff; font.pixelSize: 13; Layout.fillWidth: true }
-        Text { text: dr.d.mac; color: dr.th.textOnOff; font.pixelSize: 13 }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; text: ctl.t("address"); color: dr.th.textOnOff; font.pixelSize: 13; Layout.fillWidth: true }
+        Text { renderType: Plasmoid.configuration.panelScale === 100 ? Text.QtRendering : Text.CurveRendering; text: dr.d.mac; color: dr.th.textOnOff; font.pixelSize: 13 }
     }
 }

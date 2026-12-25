@@ -34,6 +34,9 @@ function tr(lang, key, o) {
 
 var dict = {
   en: {
+    "btn.hotspot": "Hotspot", "net_unsupported": "Not supported", "net_rename": "Rename", "net_change_pw": "Change password", "net_create": "Create hotspot", "net_default": "Default VPN", "net_make_default": "Set as default",
+    "btn.networks": "Networks", "btn.vpn": "VPN", "btn.wired": "Wired", "net_wired": "Wired", "net_hotspot": "Hotspot", "net_bt": "Bluetooth internet", "net_nothing": "No wired connection", "net_no_vpn": "No VPN set up. Add one in network settings.", "net_bt_none": "No paired device shares internet", "net_no_ap": "This computer\u2019s Wi-Fi cannot create a hotspot", "net_pair": "Pair a device", "net_setup": "Not set up", "net_limited": "Limited", "net_settings": "Network settings",
+    "btn.kdeconnect": "KDE Connect", "kc_none": "No devices", "kc_missing": "Not installed", "kc_devices": "Devices ({n})", "kc_share": "Share files", "kc_folder": "Send folder (zip)", "kc_ring": "Ring device", "kc_browse": "Browse device", "kc_sms": "SMS messages", "kc_settings": "KDE Connect settings",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Pen Display", "btn.profile": "Power Profile",
     "btn.dnd": "DND", "btn.caffeine": "Caffeine", "btn.night": "Night", "btn.dark": "Dark", "btn.headset": "Headset",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Airplane", "btn.capture": "Capture", "btn.record": "Record",
@@ -64,6 +67,9 @@ var dict = {
     "idle": "Idle"
   },
   id: {
+    "btn.hotspot": "Hotspot", "net_unsupported": "Tidak didukung", "net_rename": "Ganti nama", "net_change_pw": "Ganti kata sandi", "net_create": "Buat hotspot", "net_default": "VPN bawaan", "net_make_default": "Jadikan bawaan",
+    "btn.networks": "Jaringan", "btn.vpn": "VPN", "btn.wired": "Kabel", "net_wired": "Kabel", "net_hotspot": "Hotspot", "net_bt": "Internet Bluetooth", "net_nothing": "Tidak ada koneksi kabel", "net_no_vpn": "Belum ada VPN. Tambahkan di pengaturan jaringan.", "net_bt_none": "Tidak ada perangkat yang berbagi internet", "net_no_ap": "Wi-Fi komputer ini tidak bisa membuat hotspot", "net_pair": "Pasangkan perangkat", "net_setup": "Belum diatur", "net_limited": "Terbatas", "net_settings": "Pengaturan jaringan",
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Tidak ada perangkat", "kc_missing": "Belum terpasang", "kc_devices": "Perangkat ({n})", "kc_share": "Kirim berkas", "kc_folder": "Kirim folder (zip)", "kc_ring": "Bunyikan perangkat", "kc_browse": "Jelajahi perangkat", "kc_sms": "Pesan SMS", "kc_settings": "Pengaturan KDE Connect",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Layar Pen", "btn.profile": "Profil Daya",
     "btn.dnd": "Jangan Ganggu", "btn.caffeine": "Kafein", "btn.night": "Malam", "btn.dark": "Gelap", "btn.headset": "Headset",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Pesawat", "btn.capture": "Tangkap", "btn.record": "Rekam",
@@ -94,6 +100,7 @@ var dict = {
     "idle": "Diam"
   },
   de: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Keine Geräte", "kc_missing": "Nicht installiert", "kc_devices": "Geräte ({n})", "kc_share": "Dateien senden", "kc_folder": "Ordner senden (ZIP)", "kc_ring": "Gerät klingeln lassen", "kc_browse": "Gerät durchsuchen", "kc_sms": "SMS-Nachrichten", "kc_settings": "KDE-Connect-Einstellungen", "btn.networks": "Netzwerke", "btn.vpn": "VPN", "btn.wired": "Kabel", "net_wired": "Kabel", "net_hotspot": "Hotspot", "net_bt": "Internet über Bluetooth", "net_nothing": "Keine Kabelverbindung", "net_no_vpn": "Kein VPN eingerichtet. In den Netzwerkeinstellungen hinzufügen.", "net_bt_none": "Kein gekoppeltes Gerät teilt das Internet", "net_no_ap": "Das WLAN dieses Computers kann keinen Hotspot erstellen", "net_pair": "Gerät koppeln", "net_setup": "Nicht eingerichtet", "net_limited": "Eingeschränkt", "net_settings": "Netzwerkeinstellungen", "btn.hotspot": "Hotspot", "net_unsupported": "Nicht unterstützt", "net_rename": "Umbenennen", "net_change_pw": "Passwort ändern", "net_create": "Hotspot erstellen", "net_default": "Standard-VPN", "net_make_default": "Als Standard festlegen",
     "btn.wifi": "WLAN", "btn.bluetooth": "Bluetooth", "btn.pen": "Stiftdisplay", "btn.profile": "Energieprofil",
     "btn.dnd": "Nicht stören", "btn.caffeine": "Koffein", "btn.night": "Nacht", "btn.dark": "Dunkel", "btn.headset": "Headset",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Flugmodus", "btn.capture": "Aufnahme", "btn.record": "Video",
@@ -124,6 +131,7 @@ var dict = {
     "idle": "Inaktiv"
   },
   es: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Sin dispositivos", "kc_missing": "No instalado", "kc_devices": "Dispositivos ({n})", "kc_share": "Enviar archivos", "kc_folder": "Enviar carpeta (zip)", "kc_ring": "Hacer sonar", "kc_browse": "Explorar dispositivo", "kc_sms": "Mensajes SMS", "kc_settings": "Ajustes de KDE Connect", "btn.networks": "Redes", "btn.vpn": "VPN", "btn.wired": "Cable", "net_wired": "Cable", "net_hotspot": "Punto de acceso", "net_bt": "Internet por Bluetooth", "net_nothing": "Sin conexión por cable", "net_no_vpn": "No hay VPN. Añade una en los ajustes de red.", "net_bt_none": "Ningún dispositivo vinculado comparte internet", "net_no_ap": "El wifi de este equipo no puede crear un punto de acceso", "net_pair": "Vincular dispositivo", "net_setup": "Sin configurar", "net_limited": "Limitada", "net_settings": "Ajustes de red", "btn.hotspot": "Punto de acceso", "net_unsupported": "No compatible", "net_rename": "Renombrar", "net_change_pw": "Cambiar contraseña", "net_create": "Crear punto de acceso", "net_default": "VPN predeterminada", "net_make_default": "Usar por defecto",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Pantalla lápiz", "btn.profile": "Perfil de energía",
     "btn.dnd": "No molestar", "btn.caffeine": "Cafeína", "btn.night": "Noche", "btn.dark": "Oscuro", "btn.headset": "Auriculares",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Avión", "btn.capture": "Captura", "btn.record": "Grabar",
@@ -154,6 +162,7 @@ var dict = {
     "idle": "Inactivo"
   },
   fr: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Aucun appareil", "kc_missing": "Non installé", "kc_devices": "Appareils ({n})", "kc_share": "Envoyer des fichiers", "kc_folder": "Envoyer un dossier (zip)", "kc_ring": "Faire sonner", "kc_browse": "Parcourir l’appareil", "kc_sms": "Messages SMS", "kc_settings": "Réglages KDE Connect", "btn.networks": "Réseaux", "btn.vpn": "VPN", "btn.wired": "Filaire", "net_wired": "Filaire", "net_hotspot": "Point d’accès", "net_bt": "Internet par Bluetooth", "net_nothing": "Aucune connexion filaire", "net_no_vpn": "Aucun VPN configuré. Ajoutez-en un dans les réglages réseau.", "net_bt_none": "Aucun appareil associé ne partage internet", "net_no_ap": "Le Wi-Fi de cet ordinateur ne peut pas créer de point d’accès", "net_pair": "Associer un appareil", "net_setup": "Non configuré", "net_limited": "Limité", "net_settings": "Réglages réseau", "btn.hotspot": "Point d’accès", "net_unsupported": "Non pris en charge", "net_rename": "Renommer", "net_change_pw": "Changer le mot de passe", "net_create": "Créer un point d’accès", "net_default": "VPN par défaut", "net_make_default": "Définir par défaut",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Écran stylet", "btn.profile": "Profil d'énergie",
     "btn.dnd": "Ne pas déranger", "btn.caffeine": "Caféine", "btn.night": "Nuit", "btn.dark": "Sombre", "btn.headset": "Casque",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Avion", "btn.capture": "Capture", "btn.record": "Enregistrer",
@@ -184,6 +193,7 @@ var dict = {
     "idle": "Inactif"
   },
   ja: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "デバイスなし", "kc_missing": "未インストール", "kc_devices": "デバイス（{n}）", "kc_share": "ファイルを送信", "kc_folder": "フォルダーを送信（zip）", "kc_ring": "着信音を鳴らす", "kc_browse": "デバイスを参照", "kc_sms": "SMSメッセージ", "kc_settings": "KDE Connectの設定", "btn.networks": "ネットワーク", "btn.vpn": "VPN", "btn.wired": "有線", "net_wired": "有線", "net_hotspot": "ホットスポット", "net_bt": "Bluetoothインターネット", "net_nothing": "有線接続なし", "net_no_vpn": "VPNがありません。ネットワーク設定で追加してください。", "net_bt_none": "インターネットを共有するペアリング済みデバイスはありません", "net_no_ap": "このPCのWi-Fiではホットスポットを作成できません", "net_pair": "デバイスをペアリング", "net_setup": "未設定", "net_limited": "制限あり", "net_settings": "ネットワーク設定", "btn.hotspot": "ホットスポット", "net_unsupported": "非対応", "net_rename": "名前を変更", "net_change_pw": "パスワードを変更", "net_create": "ホットスポットを作成", "net_default": "既定のVPN", "net_make_default": "既定に設定",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "ペンディスプレイ", "btn.profile": "電源プロファイル",
     "btn.dnd": "通知オフ", "btn.caffeine": "スリープ防止", "btn.night": "夜間", "btn.dark": "ダーク", "btn.headset": "ヘッドセット",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "機内", "btn.capture": "キャプチャ", "btn.record": "録画",
@@ -214,6 +224,7 @@ var dict = {
     "idle": "待機中"
   },
   pt: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Nenhum dispositivo", "kc_missing": "Não instalado", "kc_devices": "Dispositivos ({n})", "kc_share": "Enviar arquivos", "kc_folder": "Enviar pasta (zip)", "kc_ring": "Tocar o dispositivo", "kc_browse": "Explorar dispositivo", "kc_sms": "Mensagens SMS", "kc_settings": "Configurações do KDE Connect", "btn.networks": "Redes", "btn.vpn": "VPN", "btn.wired": "Com fio", "net_wired": "Com fio", "net_hotspot": "Ponto de acesso", "net_bt": "Internet por Bluetooth", "net_nothing": "Sem conexão com fio", "net_no_vpn": "Nenhuma VPN. Adicione uma nas configurações de rede.", "net_bt_none": "Nenhum dispositivo pareado compartilha internet", "net_no_ap": "O Wi-Fi deste computador não cria ponto de acesso", "net_pair": "Parear dispositivo", "net_setup": "Não configurado", "net_limited": "Limitada", "net_settings": "Configurações de rede", "btn.hotspot": "Ponto de acesso", "net_unsupported": "Sem suporte", "net_rename": "Renomear", "net_change_pw": "Alterar senha", "net_create": "Criar ponto de acesso", "net_default": "VPN padrão", "net_make_default": "Definir como padrão",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Mesa digitalizadora", "btn.profile": "Perfil de energia",
     "btn.dnd": "Não perturbe", "btn.caffeine": "Cafeína", "btn.night": "Noturno", "btn.dark": "Escuro", "btn.headset": "Headset",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Avião", "btn.capture": "Captura", "btn.record": "Gravar",
@@ -243,6 +254,7 @@ var dict = {
     "nothing_playing": "Nada tocando", "idle": "Inativo"
   },
   ko: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "기기 없음", "kc_missing": "설치되지 않음", "kc_devices": "기기 ({n})", "kc_share": "파일 보내기", "kc_folder": "폴더 보내기 (zip)", "kc_ring": "기기 벨 울리기", "kc_browse": "기기 탐색", "kc_sms": "SMS 메시지", "kc_settings": "KDE Connect 설정", "btn.networks": "네트워크", "btn.vpn": "VPN", "btn.wired": "유선", "net_wired": "유선", "net_hotspot": "핫스팟", "net_bt": "블루투스 인터넷", "net_nothing": "유선 연결 없음", "net_no_vpn": "설정된 VPN이 없습니다. 네트워크 설정에서 추가하세요.", "net_bt_none": "인터넷을 공유하는 페어링 기기가 없습니다", "net_no_ap": "이 컴퓨터의 Wi-Fi는 핫스팟을 만들 수 없습니다", "net_pair": "기기 페어링", "net_setup": "설정 안 됨", "net_limited": "제한됨", "net_settings": "네트워크 설정", "btn.hotspot": "핫스팟", "net_unsupported": "지원 안 됨", "net_rename": "이름 바꾸기", "net_change_pw": "비밀번호 변경", "net_create": "핫스팟 만들기", "net_default": "기본 VPN", "net_make_default": "기본으로 설정",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "블루투스", "btn.pen": "펜 디스플레이", "btn.profile": "전원 프로필",
     "btn.dnd": "방해 금지", "btn.caffeine": "화면 유지", "btn.night": "야간", "btn.dark": "다크", "btn.headset": "헤드셋",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "비행기", "btn.capture": "캡처", "btn.record": "녹화",
@@ -272,6 +284,7 @@ var dict = {
     "nothing_playing": "재생 중인 항목 없음", "idle": "대기 중"
   },
   ru: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "Нет устройств", "kc_missing": "Не установлено", "kc_devices": "Устройства ({n})", "kc_share": "Отправить файлы", "kc_folder": "Отправить папку (zip)", "kc_ring": "Позвонить на устройство", "kc_browse": "Обзор устройства", "kc_sms": "SMS-сообщения", "kc_settings": "Настройки KDE Connect", "btn.networks": "Сети", "btn.vpn": "VPN", "btn.wired": "Проводная сеть", "net_wired": "Проводная сеть", "net_hotspot": "Точка доступа", "net_bt": "Интернет по Bluetooth", "net_nothing": "Нет проводного подключения", "net_no_vpn": "VPN не настроен. Добавьте в настройках сети.", "net_bt_none": "Ни одно сопряжённое устройство не раздаёт интернет", "net_no_ap": "Wi-Fi этого компьютера не может создать точку доступа", "net_pair": "Сопрячь устройство", "net_setup": "Не настроено", "net_limited": "Ограничено", "net_settings": "Настройки сети", "btn.hotspot": "Точка доступа", "net_unsupported": "Не поддерживается", "net_rename": "Переименовать", "net_change_pw": "Сменить пароль", "net_create": "Создать точку доступа", "net_default": "VPN по умолчанию", "net_make_default": "Сделать основным",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "Bluetooth", "btn.pen": "Графический планшет", "btn.profile": "Профиль питания",
     "btn.dnd": "Не беспокоить", "btn.caffeine": "Кофеин", "btn.night": "Ночь", "btn.dark": "Тёмная", "btn.headset": "Гарнитура",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "Авиарежим", "btn.capture": "Снимок", "btn.record": "Запись",
@@ -301,6 +314,7 @@ var dict = {
     "nothing_playing": "Ничего не играет", "idle": "Простой"
   },
   zh: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "无设备", "kc_missing": "未安装", "kc_devices": "设备（{n}）", "kc_share": "发送文件", "kc_folder": "发送文件夹（zip）", "kc_ring": "让设备响铃", "kc_browse": "浏览设备", "kc_sms": "短信", "kc_settings": "KDE Connect 设置", "btn.networks": "网络", "btn.vpn": "VPN", "btn.wired": "有线", "net_wired": "有线", "net_hotspot": "热点", "net_bt": "蓝牙网络", "net_nothing": "无有线连接", "net_no_vpn": "尚未设置 VPN。请在网络设置中添加。", "net_bt_none": "没有已配对设备共享网络", "net_no_ap": "此电脑的 Wi-Fi 无法创建热点", "net_pair": "配对设备", "net_setup": "未设置", "net_limited": "受限", "net_settings": "网络设置", "btn.hotspot": "热点", "net_unsupported": "不支持", "net_rename": "重命名", "net_change_pw": "修改密码", "net_create": "创建热点", "net_default": "默认 VPN", "net_make_default": "设为默认",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "蓝牙", "btn.pen": "数位屏", "btn.profile": "电源模式",
     "btn.dnd": "勿扰", "btn.caffeine": "保持唤醒", "btn.night": "夜间", "btn.dark": "深色", "btn.headset": "耳机",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "飞行模式", "btn.capture": "截图", "btn.record": "录屏",
@@ -330,6 +344,7 @@ var dict = {
     "nothing_playing": "没有播放内容", "idle": "空闲"
   },
   ar: {
+    "btn.kdeconnect": "KDE Connect", "kc_none": "لا توجد أجهزة", "kc_missing": "غير مثبت", "kc_devices": "الأجهزة ({n})", "kc_share": "إرسال ملفات", "kc_folder": "إرسال مجلد (zip)", "kc_ring": "رنين الجهاز", "kc_browse": "تصفح الجهاز", "kc_sms": "رسائل SMS", "kc_settings": "إعدادات KDE Connect", "btn.networks": "الشبكات", "btn.vpn": "VPN", "btn.wired": "سلكي", "net_wired": "سلكي", "net_hotspot": "نقطة اتصال", "net_bt": "إنترنت عبر البلوتوث", "net_nothing": "لا يوجد اتصال سلكي", "net_no_vpn": "لا توجد VPN. أضف واحدة من إعدادات الشبكة.", "net_bt_none": "لا يشارك أي جهاز مقترن الإنترنت", "net_no_ap": "لا تستطيع Wi-Fi هذا الحاسوب إنشاء نقطة اتصال", "net_pair": "إقران جهاز", "net_setup": "غير مُعدّ", "net_limited": "محدود", "net_settings": "إعدادات الشبكة", "btn.hotspot": "نقطة اتصال", "net_unsupported": "غير مدعوم", "net_rename": "إعادة تسمية", "net_change_pw": "تغيير كلمة المرور", "net_create": "إنشاء نقطة اتصال", "net_default": "VPN الافتراضية", "net_make_default": "تعيين كافتراضي",
     "btn.wifi": "Wi-Fi", "btn.bluetooth": "بلوتوث", "btn.pen": "شاشة القلم", "btn.profile": "وضع الطاقة",
     "btn.dnd": "عدم الإزعاج", "btn.caffeine": "إبقاء مستيقظاً", "btn.night": "ليلي", "btn.dark": "داكن", "btn.headset": "سماعة",
     "btn.cloudflare": "Cloudflare", "btn.airplane": "الطيران", "btn.capture": "لقطة", "btn.record": "تسجيل",

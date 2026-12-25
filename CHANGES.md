@@ -1,3 +1,31 @@
+# Kontrol Center 0.8.2.3 Beta (changes since 0.7.7 Beta)
+
+## New
+- **Networks** button and page: wired, Wi-Fi, hotspot, VPN and Bluetooth internet. Turning it off leaves Bluetooth devices connected.
+- **Wired** button and page: turns the most recently used wired connection on or off, and lists all wired connections.
+- **VPN** button and page: connect from the list and choose a default VPN.
+- **Hotspot** button and page: start and stop, see the password, rename, change the password. *Not tested on working hardware.*
+- **KDE Connect** button, page and banner: signal and battery, share files or a folder (zip), ring, browse, SMS, drag and drop.
+- Volume and brightness **percentage**: on hover and slide (default), always, or hidden.
+- KDE Connect banner appearance: background, border, corner radius, shadow.
+
+## Improved
+- Sliders move smoothly from 1% and pass under the icon.
+- Muting keeps the volume level, shown greyed out. Sliding up unmutes.
+- Sharper text and icons when Scale is not 100%.
+- Bluetooth shows Off / On / device name / Connected (N), with names on hover.
+- The Author settings page is merged into the About page.
+- New translations for the new buttons and pages in all 11 languages.
+
+## Fixed
+- Low slider values all looked the same.
+- A new Wi-Fi password is no longer put on a command line; it is typed in a KDE dialog.
+
+## Good to know when upgrading
+- With a customized layout, add the new buttons and the KDE Connect banner in *Layout and Buttons*.
+- Entering a new Wi-Fi password now needs `kdialog`.
+- VPN connections are set up in KDE's network settings. VPN has not been tested with a real provider.
+
 # Kontrol Center 0.7.7 Beta (changes over 0.7.5 Beta)
 
 Pages inside the panel
